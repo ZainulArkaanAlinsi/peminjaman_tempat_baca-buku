@@ -134,3 +134,13 @@ it('protects the cron endpoint with a token', function () {
     $this->post('/internal/cron')->assertForbidden();
     $this->withToken('secret-token')->post('/internal/cron')->assertOk()->assertJson(['ok' => true]);
 });
+
+it('promotes configured admin emails on bootstrap', function () {
+    $user = User::factory()->unverified()->create(['email' => 'pustakawan@example.com']);
+    config(['library.admin_emails' => ['pustakawan@example.com']]);
+
+    $this->artisan('library:bootstrap', ['--min' => 0])->assertSuccessful();
+
+    expect($user->fresh()->role->value)->toBe('admin')
+        ->and($user->fresh()->email_verified_at)->not->toBeNull();
+});
