@@ -201,7 +201,7 @@ class GroupRow extends StatelessWidget {
                   const SizedBox(width: 6),
                   Icon(
                     CupertinoIcons.chevron_forward,
-                    size: 17,
+                    size: 16,
                     color: context.labelTertiary,
                   ),
                 ],
@@ -278,6 +278,8 @@ class AppToast {
     if (isError) {
       HapticFeedback.mediumImpact();
     }
+    final ctx = Get.context;
+    final dark = ctx != null && Theme.of(ctx).brightness == Brightness.dark;
     Get.snackbar(
       title ?? '',
       message,
@@ -285,13 +287,13 @@ class AppToast {
       snackPosition: SnackPosition.TOP,
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       borderRadius: 14,
-      backgroundColor: const Color(0xF2FFFFFF),
-      colorText: AppColors.label,
+      backgroundColor: dark ? AppColors.elevatedDark : AppColors.surface,
+      colorText: dark ? AppColors.inkDark : AppColors.ink,
       barBlur: 20,
       boxShadows: const [
         BoxShadow(
-          color: Color(0x14000000),
-          blurRadius: 30,
+          color: Color(0x1F1C1B19),
+          blurRadius: 24,
           offset: Offset(0, 8),
         ),
       ],
@@ -299,7 +301,9 @@ class AppToast {
         isError
             ? CupertinoIcons.exclamationmark_circle_fill
             : CupertinoIcons.checkmark_circle_fill,
-        color: isError ? AppColors.red : AppColors.green,
+        color: isError
+            ? (dark ? AppColors.dangerDark : AppColors.danger)
+            : (dark ? AppColors.successDark : AppColors.success),
       ),
       shouldIconPulse: false,
       duration: const Duration(milliseconds: 2400),

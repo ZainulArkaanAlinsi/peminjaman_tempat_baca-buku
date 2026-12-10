@@ -28,7 +28,17 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: context.labelTertiary),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.tintContainer,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(
+                width: 88,
+                height: 88,
+                child: Icon(icon, size: 40, color: context.tint),
+              ),
+            ),
             const SizedBox(height: 16),
             Text(
               title,
@@ -40,14 +50,20 @@ class EmptyState extends StatelessWidget {
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: context.labelSecondary),
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.4,
+                  color: context.labelSecondary,
+                ),
               ),
             ],
             if (actionLabel != null) ...[
               const SizedBox(height: 20),
-              CupertinoButton.filled(
-                borderRadius: BorderRadius.circular(999),
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                ),
                 onPressed: onAction,
                 child: Text(actionLabel!),
               ),
@@ -76,7 +92,8 @@ class ErrorState extends StatelessWidget {
   );
 }
 
-/// Large navigation bar used by every tab root.
+/// Translucent large-title bar used by every tab root. The title collapses
+/// into the inline bar on scroll.
 Widget largeNavBar(
   BuildContext context,
   String title, {
@@ -105,7 +122,7 @@ class CountBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
       padding: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(
-        color: AppColors.red,
+        color: AppColors.danger,
         borderRadius: BorderRadius.circular(9),
       ),
       alignment: Alignment.center,

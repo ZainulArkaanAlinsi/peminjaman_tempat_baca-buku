@@ -53,16 +53,10 @@ class AccountPage extends StatelessWidget {
                         children: [
                           CircleAvatar(
                             radius: 30,
-                            backgroundColor: context.tint.withValues(
-                              alpha: 0.15,
-                            ),
+                            backgroundColor: context.tintContainer,
                             child: Text(
                               initial,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w600,
-                                color: context.tint,
-                              ),
+                              style: sansStyle(26, color: context.tint),
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -96,23 +90,23 @@ class AccountPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
                 InsetGroup(
                   dividerIndent: 60,
                   children: [
                     GroupRow(
                       title: 'Edit profil',
-                      leading: const SquircleIcon(
+                      leading: SquircleIcon(
                         icon: CupertinoIcons.person_fill,
-                        color: AppColors.blue,
+                        color: context.tint,
                       ),
                       onTap: () => Get.toNamed(Routes.editProfile),
                     ),
                     GroupRow(
                       title: 'Favorit',
-                      leading: const SquircleIcon(
+                      leading: SquircleIcon(
                         icon: CupertinoIcons.heart_fill,
-                        color: AppColors.pink,
+                        color: context.destructive,
                       ),
                       onTap: () => Get.toNamed(Routes.favorites),
                     ),
@@ -121,7 +115,7 @@ class AccountPage extends StatelessWidget {
                         title: 'Notifikasi',
                         leading: const SquircleIcon(
                           icon: CupertinoIcons.bell_fill,
-                          color: AppColors.orange,
+                          color: AppColors.amber,
                         ),
                         trailing: CountBadge(count: notifications.unread.value),
                         onTap: () => Get.toNamed(Routes.notifications),
@@ -129,7 +123,7 @@ class AccountPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
                 InsetGroup(
                   children: [
                     GroupRow(
