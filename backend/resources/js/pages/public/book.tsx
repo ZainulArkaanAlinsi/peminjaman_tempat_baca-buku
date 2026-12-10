@@ -104,18 +104,20 @@ export default function BookPage({ book, reviews, myReview, related, activeLoan,
                 </nav>
 
                 <div className="grid gap-8 md:grid-cols-[260px_minmax(0,1fr)] md:gap-12 lg:grid-cols-[300px_minmax(0,1fr)]">
-                    <div className="mx-auto w-52 md:mx-0 md:w-full">
-                        <BookCover src={book.cover_url} title={book.title} priority className="w-full rounded-xl shadow-[0_2px_4px_rgba(28,27,25,0.1),0_24px_48px_-16px_rgba(28,27,25,0.4)]" />
+                    <div className="mx-auto w-56 md:sticky md:top-24 md:mx-0 md:w-full md:self-start">
+                        <BookCover src={book.cover_url} title={book.title} author={book.author} priority className="w-full shadow-[0_2px_4px_rgba(28,27,25,0.12),0_28px_50px_-18px_rgba(28,27,25,0.55)]" />
                     </div>
 
                     <div className="min-w-0">
+                        <div className="text-center md:text-left">
                         {book.category && <p className="text-sm font-medium text-primary">{book.category}</p>}
-                        <h1 className="mt-2 font-serif text-3xl leading-tight font-medium tracking-tight text-balance sm:text-5xl">{book.title}</h1>
+                        <h1 className="mt-2 font-serif text-3xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">{book.title}</h1>
                         {book.subtitle && <p className="mt-2 text-lg text-muted-foreground">{book.subtitle}</p>}
                         {book.authors && book.authors.length > 0 && <p className="mt-3 text-base">oleh <span className="font-medium">{book.authors.map((a) => a.name).join(', ')}</span></p>}
-                        <div className="mt-3"><RatingStars value={book.rating} count={book.rating_count} size="md" /></div>
+                        <div className="mt-3 flex justify-center md:justify-start"><RatingStars value={book.rating} count={book.rating_count} size="md" /></div>
+                        </div>
 
-                        <div className="mt-6 rounded-2xl bg-surface p-5">
+                        <div className="mt-6 rounded-[20px] bg-surface p-5 shadow-card sm:p-6">
                             {book.copies_total !== null && book.copies_available !== null && (
                                 <p className={cn('text-sm font-medium', outOfStock ? 'text-muted-foreground' : 'text-success')}>
                                     <span className="tabular">{book.copies_available}</span> dari <span className="tabular">{book.copies_total}</span> eksemplar tersedia
@@ -165,7 +167,7 @@ export default function BookPage({ book, reviews, myReview, related, activeLoan,
 
                         {description && (
                             <div className="mt-8">
-                                <h2 className="font-serif text-xl font-medium">Tentang buku ini</h2>
+                                <h2 className="font-serif text-xl font-semibold">Tentang buku ini</h2>
                                 <p className={cn('mt-2 whitespace-pre-line text-base leading-relaxed text-foreground/85', !expanded && longDescription && 'line-clamp-5')}>{description}</p>
                                 {longDescription && (
                                     <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary">
@@ -175,9 +177,9 @@ export default function BookPage({ book, reviews, myReview, related, activeLoan,
                             </div>
                         )}
 
-                        <dl className="mt-8 divide-y divide-border/60 border-y border-border/60 text-sm">
+                        <dl className="mt-8 rounded-[20px] bg-surface px-5 text-base shadow-card md:text-sm">
                             {meta.filter(([, v]) => v).map(([k, v]) => (
-                                <div key={k} className="flex justify-between gap-6 py-3">
+                                <div key={k} className="flex justify-between gap-6 border-b-[0.5px] border-border py-3.5 last:border-b-0 md:py-3">
                                     <dt className="text-muted-foreground">{k}</dt>
                                     <dd className="text-right font-medium tabular">{v}</dd>
                                 </div>
@@ -209,7 +211,7 @@ export default function BookPage({ book, reviews, myReview, related, activeLoan,
             <Dialog open={confirmOpen} onOpenChange={(o) => !borrowing && setConfirmOpen(o)}>
                 <DialogContent className="rounded-3xl sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="font-serif text-2xl font-medium">Pinjam &ldquo;{book.title}&rdquo;?</DialogTitle>
+                        <DialogTitle className="font-serif text-2xl font-semibold">Pinjam &ldquo;{book.title}&rdquo;?</DialogTitle>
                         <DialogDescription>Permintaan Anda dikirim ke pustakawan untuk disetujui.</DialogDescription>
                     </DialogHeader>
                     <ul className="space-y-2 rounded-2xl bg-surface p-4 text-sm">
@@ -246,7 +248,7 @@ function ReviewsBlock({ slug, reviews, myReview, canReview, ratingCount }: { slu
 
     return (
         <section className="mt-14 border-t border-border/60 pt-10" aria-labelledby="ulasan">
-            <h2 id="ulasan" className="font-serif text-2xl font-medium sm:text-3xl">Ulasan <span className="text-muted-foreground tabular">({ratingCount})</span></h2>
+            <h2 id="ulasan" className="font-serif text-2xl font-semibold sm:text-3xl">Ulasan <span className="text-muted-foreground tabular">({ratingCount})</span></h2>
 
             <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,1fr)_360px]">
                 <ul className="space-y-6">

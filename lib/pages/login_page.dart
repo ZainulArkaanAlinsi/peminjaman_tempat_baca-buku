@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/brand.dart';
 import '../widgets/ios_widgets.dart';
 
 class LoginPage extends StatelessWidget {
@@ -34,25 +35,9 @@ class LoginPage extends StatelessWidget {
         child: AutofillGroup(
           child: ListView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(top: 48, bottom: 24),
+            padding: const EdgeInsets.only(top: 56, bottom: 24),
             children: [
-              Center(
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: context.tint,
-                    shape: squircle(22),
-                  ),
-                  child: const SizedBox(
-                    width: 84,
-                    height: 84,
-                    child: Icon(
-                      CupertinoIcons.book_fill,
-                      size: 44,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+              Center(child: BrandMark(size: 84)),
               const SizedBox(height: 24),
               Text(
                 'Masuk',
@@ -88,23 +73,7 @@ class LoginPage extends StatelessWidget {
                   ),
                 ],
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    minimumSize: const Size(44, 44),
-                    onPressed: () => AppToast.show(
-                      'Atur ulang kata sandi akan hadir di versi berikutnya.',
-                    ),
-                    child: Text(
-                      'Lupa kata sandi?',
-                      style: TextStyle(fontSize: 15, color: context.tint),
-                    ),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 8),
               const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

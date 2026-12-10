@@ -102,12 +102,13 @@ export default function Catalog({ books, categories, filters }: Props) {
         <PublicLayout>
             <Seo title={activeCategory ? `Katalog ${activeCategory.name}` : 'Katalog buku'} description="Telusuri koleksi buku perpustakaan. Filter berdasarkan kategori, ketersediaan, dan rating." />
 
+            <div className="paper-bg">
             <div className="mx-auto max-w-6xl px-5 pt-8 pb-12 sm:px-8 sm:pt-12">
-                <h1 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">Katalog</h1>
+                <h1 className="large-title sm:text-5xl">Katalog</h1>
                 <p className="mt-2 text-muted-foreground">Telusuri seluruh koleksi dan cek ketersediaan sebelum meminjam.</p>
 
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <form role="search" onSubmit={(e) => { e.preventDefault(); go({ q: q.trim() }); }} className="flex h-12 flex-1 items-center gap-2 rounded-full bg-surface pr-2 pl-4 focus-within:ring-2 focus-within:ring-ring">
+                    <form role="search" onSubmit={(e) => { e.preventDefault(); go({ q: q.trim() }); }} className="flex h-12 shrink-0 items-center gap-2 rounded-full sm:flex-1 border border-border/70 bg-surface pr-2 pl-4 shadow-card focus-within:ring-2 focus-within:ring-ring">
                         <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                         <label htmlFor="cat-q" className="sr-only">Cari buku</label>
                         <input id="cat-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul, penulis, atau ISBN" className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
@@ -128,7 +129,7 @@ export default function Catalog({ books, categories, filters }: Props) {
                             </SheetTrigger>
                             <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl px-4 pb-8">
                                 <SheetHeader className="px-2 text-left">
-                                    <SheetTitle className="font-serif text-2xl font-medium">Filter</SheetTitle>
+                                    <SheetTitle className="font-serif text-2xl font-semibold">Filter</SheetTitle>
                                     <SheetDescription>Saring koleksi berdasarkan kategori dan stok.</SheetDescription>
                                 </SheetHeader>
                                 <div className="mt-4">
@@ -161,7 +162,7 @@ export default function Catalog({ books, categories, filters }: Props) {
                 </div>
 
                 <div className="mt-8 grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
-                    <aside className="hidden lg:block" aria-label="Filter">
+                    <aside className="hidden self-start rounded-2xl border border-border/70 bg-surface p-3 shadow-card lg:sticky lg:top-24 lg:block" aria-label="Filter">
                         <AvailableToggle id="avail-d" checked={filters.available} onChange={(v) => go({ available: v })} />
                         <h2 className="mt-5 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Kategori</h2>
                         <CategoryList categories={categories} active={filters.category} onPick={(slug) => go({ category: slug })} />
@@ -203,6 +204,7 @@ export default function Catalog({ books, categories, filters }: Props) {
                         <Pagination links={books.meta.links} className="mt-12" />
                     </section>
                 </div>
+            </div>
             </div>
         </PublicLayout>
     );

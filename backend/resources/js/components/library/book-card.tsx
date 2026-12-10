@@ -7,9 +7,15 @@ import { Link } from '@inertiajs/react';
 function Availability({ book }: { book: Book }) {
     if (book.copies_available === null) return null;
     return book.copies_available > 0 ? (
-        <span className="text-xs font-medium text-success tabular">{book.copies_available} tersedia</span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground tabular">
+            <span className="size-1.5 rounded-full bg-success" aria-hidden />
+            {book.copies_available} tersedia
+        </span>
     ) : (
-        <span className="text-xs font-medium text-muted-foreground">Sedang dipinjam</span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-warning" aria-hidden />
+            Dipinjam
+        </span>
     );
 }
 
@@ -17,12 +23,12 @@ function Availability({ book }: { book: Book }) {
 export function BookCard({ book, className, priority }: { book: Book; className?: string; priority?: boolean }) {
     return (
         <Link href={route('books.show', book.slug)} prefetch className={cn('group block rounded-xl focus-visible:outline-offset-4', className)}>
-            <BookCover src={book.cover_url} title={book.title} priority={priority} className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-active:scale-[0.98]" />
-            <div className="mt-3 space-y-1">
-                <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold text-foreground">{book.title}</h3>
+            <BookCover src={book.cover_url} title={book.title} author={book.author} priority={priority} className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-active:scale-[0.98]" />
+            <div className="mt-3.5 space-y-1">
+                <h3 className="line-clamp-2 font-serif text-[15px] leading-snug font-semibold text-foreground">{book.title}</h3>
                 {book.author && <p className="line-clamp-1 text-[13px] text-muted-foreground">{book.author}</p>}
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <RatingStars value={book.rating} />
+                <div className="flex items-center justify-between gap-2 pt-1">
+                    <RatingStars value={book.rating} compact />
                     <Availability book={book} />
                 </div>
             </div>
@@ -33,12 +39,12 @@ export function BookCard({ book, className, priority }: { book: Book; className?
 /** List row: denser, shows excerpt and publication data. */
 export function BookRow({ book }: { book: Book }) {
     return (
-        <Link href={route('books.show', book.slug)} prefetch className="group flex gap-4 rounded-2xl bg-surface p-3 transition-colors hover:bg-elevated sm:gap-5 sm:p-4">
-            <BookCover src={book.cover_url} title={book.title} className="w-20 shrink-0 sm:w-24" />
+        <Link href={route('books.show', book.slug)} prefetch className="group flex gap-4 rounded-2xl border border-border/70 bg-surface p-3 shadow-card transition-colors hover:bg-elevated sm:gap-5 sm:p-4">
+            <BookCover src={book.cover_url} title={book.title} author={book.author} className="w-20 shrink-0 sm:w-24" />
             <div className="min-w-0 flex-1 py-1">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 className="line-clamp-2 font-serif text-lg leading-snug font-medium">{book.title}</h3>
+                        <h3 className="line-clamp-2 font-serif text-lg leading-snug font-semibold">{book.title}</h3>
                         {book.author && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{book.author}</p>}
                     </div>
                     <Availability book={book} />

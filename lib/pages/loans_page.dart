@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
+import '../app/theme.dart';
 import '../controllers/loans_controller.dart';
 import '../models/loan.dart';
 import '../utils/helpers.dart';
@@ -79,9 +80,11 @@ class LoansPage extends StatelessWidget {
           CupertinoSliverRefreshControl(onRefresh: controller.load),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
               child: Obx(
                 () => CupertinoSlidingSegmentedControl<String>(
+                  backgroundColor: context.sunken,
+                  thumbColor: context.surface,
                   groupValue: controller.scope.value,
                   onValueChanged: (v) {
                     if (v != null) controller.setScope(v);

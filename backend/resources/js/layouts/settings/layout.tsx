@@ -15,13 +15,13 @@ export default function SettingsLayout({ title, description, children }: { title
 
     return (
         <AccountLayout title={title} description={description}>
-            <nav aria-label="Pengaturan akun" className="mb-8 inline-flex rounded-full bg-secondary p-1">
+            <nav aria-label="Pengaturan akun" className="mb-8 inline-flex rounded-[12px] bg-secondary p-1">
                 {TABS.map((t) => (
                     <Link
                         key={t.url}
                         href={t.url}
                         aria-current={path === t.url ? 'page' : undefined}
-                        className={cn('flex h-11 items-center rounded-full px-4 text-sm font-medium transition-colors md:h-10', path === t.url ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
+                        className={cn('flex h-11 items-center rounded-[9px] px-4 text-sm font-medium transition-colors md:h-10', path === t.url ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
                     >
                         {t.title}
                     </Link>

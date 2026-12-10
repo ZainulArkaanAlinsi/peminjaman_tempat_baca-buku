@@ -34,7 +34,7 @@ export default function Notifications({ notifications }: { notifications: Pagina
             {notifications.data.length === 0 ? (
                 <EmptyState icon={Bell} title="Belum ada notifikasi" description="Persetujuan, pengingat jatuh tempo, dan kabar lain akan muncul di sini." />
             ) : (
-                <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-surface">
+                <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-card">
                     {notifications.data.map((n) => (
                         <li key={n.id}>
                             <button onClick={() => open(n)} className="flex min-h-14 w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-elevated">

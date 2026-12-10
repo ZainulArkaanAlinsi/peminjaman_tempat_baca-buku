@@ -24,7 +24,7 @@ export default function AccountLayout({ title, description, actions, children }:
             <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 md:pt-12">
                 <div className="md:grid md:grid-cols-[220px_1fr] md:gap-10">
                     <nav aria-label="Menu akun" className="-mx-5 mb-6 overflow-x-auto px-5 scrollbar-none md:mx-0 md:mb-0 md:px-0">
-                        <ul className="flex gap-2 md:sticky md:top-24 md:flex-col md:gap-0.5">
+                        <ul className="flex gap-1 rounded-[14px] bg-secondary p-1 md:sticky md:top-24 md:flex-col md:gap-0.5 md:rounded-none md:bg-transparent md:p-0">
                             {ITEMS.map(({ label, href, icon: Icon, exact }) => {
                                 const active = exact ? path === href : path.startsWith(href);
                                 return (
@@ -33,8 +33,8 @@ export default function AccountLayout({ title, description, actions, children }:
                                             href={href}
                                             aria-current={active ? 'page' : undefined}
                                             className={cn(
-                                                'flex h-10 items-center gap-2.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors md:h-11 md:rounded-xl md:px-3',
-                                                active ? 'bg-foreground text-background md:bg-secondary md:text-foreground' : 'bg-secondary/70 text-muted-foreground hover:text-foreground md:bg-transparent',
+                                                'flex h-11 items-center gap-2.5 rounded-[11px] px-4 text-sm font-medium whitespace-nowrap transition-colors md:rounded-xl md:px-3',
+                                                active ? 'bg-surface text-foreground shadow-sm md:bg-primary md:text-primary-foreground md:shadow-none' : 'text-muted-foreground hover:text-foreground',
                                             )}
                                         >
                                             <Icon className="size-4" aria-hidden />
@@ -49,7 +49,7 @@ export default function AccountLayout({ title, description, actions, children }:
                     <section className="min-w-0">
                         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                             <div>
-                                <h1 className="font-serif text-3xl font-medium tracking-tight sm:text-4xl">{title}</h1>
+                                <h1 className="large-title sm:text-4xl">{title}</h1>
                                 {description && <p className="mt-1.5 text-muted-foreground">{description}</p>}
                             </div>
                             {actions}

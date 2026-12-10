@@ -10,10 +10,11 @@ import '../controllers/notifications_controller.dart';
 import '../controllers/shell_controller.dart';
 import '../models/book.dart';
 import '../widgets/book_card.dart';
+import '../widgets/brand.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/state_views.dart';
 
-/// Beranda tab: featured and popular shelves plus category shortcuts.
+/// Beranda tab: greeting and search, then featured and popular rails.
 class HomePage extends StatelessWidget {
   HomePage({super.key});
 
@@ -40,38 +41,7 @@ class HomePage extends StatelessWidget {
           trailing: _BellButton(notifications: notifications),
         ),
         CupertinoSliverRefreshControl(onRefresh: books.loadHome),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Obx(() {
-                  final name =
-                      auth.currentUser.value?.name.split(' ').first ??
-                      'Pembaca';
-                  return Text(
-                    'Halo, $name. Mau baca apa hari ini?',
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: context.labelSecondary,
-                    ),
-                  );
-                }),
-                const SizedBox(height: 12),
-                GestureDetector(
-                  onTap: () =>
-                      Get.find<ShellController>().goTo(ShellController.catalog),
-                  child: AbsorbPointer(
-                    child: CupertinoSearchTextField(
-                      placeholder: 'Judul atau penulis',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        SliverToBoxAdapter(child: _header(context)),
         Obx(() {
           if (books.homeLoading.value) {
             return const SliverFillRemaining(
@@ -103,16 +73,40 @@ class HomePage extends StatelessWidget {
             children: [
               if (books.categories.isNotEmpty) _categories(context),
               if (books.featured.isNotEmpty)
-                _shelf(context, 'Pilihan editor', books.featured),
+                _shelf(context, 'Pilihan pustakawan', books.featured),
               if (books.popular.isNotEmpty) ...[
-                const SizedBox(height: 28),
-                _shelf(context, 'Paling sering dipinjam', books.popular),
+                const SizedBox(height: 16),
+                _shelf(context, 'Populer', books.popular),
               ],
               SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
             ],
           );
         }),
       ],
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Obx(() {
+            final name =
+                auth.currentUser.value?.name.split(' ').first ?? 'Pembaca';
+            return Text(
+              'Halo, $name. Mau baca apa hari ini?',
+              style: TextStyle(fontSize: 15, color: context.labelSecondary),
+            );
+          }),
+          const SizedBox(height: 12),
+          SearchBox(
+            onTap: () =>
+                Get.find<ShellController>().goTo(ShellController.catalog),
+          ),
+        ],
+      ),
     );
   }
 
@@ -135,26 +129,88 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _shelf(BuildContext context, String title, List<Book> items) {
+    const cardWidth = 144.0;
+    const gap = 14.0;
+    final height = BookCard.heightFor(context, cardWidth) + 6;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ),
         ),
         SizedBox(
-          height: 300,
-          child: ListView.separated(
+          height: height,
+          child: ListView.builder(
             scrollDirection: Axis.horizontal,
+            physics: const SnapPhysics(itemExtent: cardWidth + gap),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 14),
-            itemBuilder: (context, i) => BookCard(book: items[i]),
+            itemBuilder: (context, i) => Padding(
+              padding: const EdgeInsets.only(right: gap),
+              child: BookCard(book: items[i], width: cardWidth),
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+/// Horizontal rail physics that settles on a card edge.
+class SnapPhysics extends ScrollPhysics {
+  const SnapPhysics({required this.itemExtent, super.parent});
+
+  final double itemExtent;
+
+  @override
+  SnapPhysics applyTo(ScrollPhysics? ancestor) =>
+      SnapPhysics(itemExtent: itemExtent, parent: buildParent(ancestor));
+
+  double _target(ScrollMetrics position, double velocity, Tolerance tol) {
+    var page = position.pixels / itemExtent;
+    if (velocity < -tol.velocity) {
+      page = page.floorToDouble();
+    } else if (velocity > tol.velocity) {
+      page = page.ceilToDouble();
+    } else {
+      page = page.roundToDouble();
+    }
+    return (page * itemExtent).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+  }
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final tol = toleranceFor(position);
+    final target = _target(position, velocity, tol);
+    if ((target - position.pixels).abs() < tol.distance) return null;
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      target,
+      velocity,
+      tolerance: tol,
+    );
+  }
+
+  @override
+  bool get allowImplicitScrolling => false;
 }
 
 class _BellButton extends StatelessWidget {

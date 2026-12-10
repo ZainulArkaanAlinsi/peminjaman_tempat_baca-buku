@@ -5,6 +5,7 @@ import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
 import '../services/api_client.dart' show networkErrorMessage;
+import '../widgets/brand.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -53,12 +54,15 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _controller.value = 1;
+    }
     final curve = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeOutCubic,
     );
     return Scaffold(
-      backgroundColor: context.surface,
+      backgroundColor: context.groupedBg,
       body: Center(
         child: FadeTransition(
           opacity: curve,
@@ -67,21 +71,7 @@ class _SplashPageState extends State<SplashPage>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: context.tint,
-                    shape: squircle(26),
-                  ),
-                  child: const SizedBox(
-                    width: 100,
-                    height: 100,
-                    child: Icon(
-                      CupertinoIcons.book_fill,
-                      size: 52,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                const BrandMark(size: 100),
                 const SizedBox(height: 20),
                 Text(
                   'Buku Siap Pinjam',
@@ -103,8 +93,11 @@ class _SplashPageState extends State<SplashPage>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  CupertinoButton.filled(
-                    borderRadius: BorderRadius.circular(999),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                    ),
                     onPressed: _navigateNext,
                     child: const Text('Coba lagi'),
                   ),

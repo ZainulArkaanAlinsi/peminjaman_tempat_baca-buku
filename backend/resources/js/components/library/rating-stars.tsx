@@ -1,8 +1,9 @@
 import { cn } from '@/lib/utils';
 import { Star } from 'lucide-react';
 
-export function RatingStars({ value, count, size = 'sm', className }: { value: number | null; count?: number; size?: 'sm' | 'md'; className?: string }) {
+export function RatingStars({ value, count, size = 'sm', className, compact }: { value: number | null; count?: number; size?: 'sm' | 'md'; className?: string; compact?: boolean }) {
     if (value === null) {
+        if (compact) return null;
         return <span className={cn('text-xs text-muted-foreground', className)}>Belum ada ulasan</span>;
     }
     return (

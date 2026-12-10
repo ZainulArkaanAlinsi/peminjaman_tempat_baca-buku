@@ -1,4 +1,4 @@
-import 'dart:ui' show FontFeature, ImageFilter;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -102,19 +102,21 @@ class _BookDetailPageState extends State<BookDetailPage> {
           slivers: [
             SliverAppBar(
               pinned: true,
-              stretch: true,
-              expandedHeight: 340,
               backgroundColor: context.groupedBg,
               actions: [
                 IconButton(
                   tooltip: book.isFavorite
                       ? 'Hapus dari favorit'
                       : 'Simpan ke favorit',
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
                   icon: Icon(
                     book.isFavorite
                         ? CupertinoIcons.heart_fill
                         : CupertinoIcons.heart,
-                    color: book.isFavorite ? AppColors.red : context.tint,
+                    color: book.isFavorite ? context.destructive : context.tint,
                   ),
                   onPressed: () {
                     HapticFeedback.lightImpact();
@@ -123,56 +125,13 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 ),
                 const SizedBox(width: 4),
               ],
-              flexibleSpace: FlexibleSpaceBar(
-                stretchModes: const [StretchMode.zoomBackground],
-                background: _Hero(book: book),
-              ),
             ),
             CupertinoSliverRefreshControl(onRefresh: controller.load),
+            SliverToBoxAdapter(child: _Hero(book: book)),
+            SliverToBoxAdapter(child: _StatsGrid(book: book)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
-                child: Column(
-                  children: [
-                    Text(
-                      book.title,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      book.author,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 17,
-                        color: context.labelSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(child: _StatsRow(book: book)),
-            if (book.stockLabel != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                  child: Text(
-                    book.stockLabel!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: book.isAvailable == true
-                          ? context.successText
-                          : context.labelSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 28),
+                padding: const EdgeInsets.only(top: 24),
                 child: InsetGroup(
                   header: 'Tentang buku',
                   children: [
@@ -197,16 +156,16 @@ class _BookDetailPageState extends State<BookDetailPage> {
             if (book.hasDigital)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 28),
+                  padding: const EdgeInsets.only(top: 24),
                   child: InsetGroup(
                     dividerIndent: 60,
                     children: [
                       GroupRow(
                         title: 'Baca online',
                         subtitle: 'Buku ini punya versi digital.',
-                        leading: const SquircleIcon(
+                        leading: SquircleIcon(
                           icon: CupertinoIcons.book_fill,
-                          color: AppColors.blue,
+                          color: context.tint,
                         ),
                         onTap: () => _read(book),
                       ),
@@ -240,7 +199,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 28),
+      padding: const EdgeInsets.only(top: 24),
       child: InsetGroup(
         header: 'Informasi',
         children: [
@@ -268,7 +227,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
     final list = controller.reviews.toList();
     final mine = controller.myReview;
     return Padding(
-      padding: const EdgeInsets.only(top: 28),
+      padding: const EdgeInsets.only(top: 24),
       child: InsetGroup(
         header: book.ratingCount > 0
             ? 'Ulasan · ${book.ratingCount}'
@@ -279,7 +238,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
             title: mine == null ? 'Tulis ulasan' : 'Ubah ulasanmu',
             leading: const SquircleIcon(
               icon: CupertinoIcons.star_fill,
-              color: AppColors.orange,
+              color: AppColors.amber,
             ),
             onTap: _writeReview,
           ),
@@ -359,7 +318,7 @@ class _Stars extends StatelessWidget {
             Icon(
               i <= rating ? CupertinoIcons.star_fill : CupertinoIcons.star,
               size: 14,
-              color: AppColors.orange,
+              color: AppColors.amber,
             ),
         ],
       ),
@@ -417,7 +376,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                           ? CupertinoIcons.star_fill
                           : CupertinoIcons.star,
                       size: 30,
-                      color: AppColors.orange,
+                      color: AppColors.amber,
                       semanticLabel: '$i bintang',
                     ),
                   ),
@@ -457,35 +416,134 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = context.groupedBg;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (book.coverUrl.isNotEmpty)
-          ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-            child: Image.network(
-              book.coverUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => ColoredBox(color: bg),
+    final rating = book.rating;
+    return ColoredBox(
+      color: bg,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+        child: Column(
+          children: [
+            BookCover(book: book, width: 160, height: 240, radius: 8),
+            const SizedBox(height: 22),
+            if (book.category.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  book.category.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1,
+                    color: context.tint,
+                  ),
+                ),
+              ),
+            Semantics(
+              header: true,
+              child: Text(
+                book.title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
             ),
-          ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [bg.withValues(alpha: 0.35), bg],
-              stops: const [0.0, 0.92],
-            ),
-          ),
+            if (_has(book.subtitle)) ...[
+              const SizedBox(height: 4),
+              Text(
+                book.subtitle!.trim(),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15, color: context.labelSecondary),
+              ),
+            ],
+            if (book.author.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                book.author,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: context.labelSecondary,
+                ),
+              ),
+            ],
+            if (rating != null) ...[
+              const SizedBox(height: 10),
+              Semantics(
+                label: 'Rating ${rating.toStringAsFixed(1)} dari 5',
+                child: ExcludeSemantics(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        CupertinoIcons.star_fill,
+                        size: 15,
+                        color: AppColors.amber,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        rating.toStringAsFixed(1),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: context.label,
+                          fontFeatures: kTabular,
+                        ),
+                      ),
+                      if (book.ratingCount > 0)
+                        Text(
+                          '  ·  ${book.ratingCount} ulasan',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: context.labelSecondary,
+                            fontFeatures: kTabular,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (book.stockLabel != null) ...[
+              const SizedBox(height: 14),
+              _StockLine(book: book),
+            ],
+          ],
         ),
-        Align(
-          alignment: const Alignment(0, 0.55),
-          child: BookCover(
-            url: book.coverUrl,
-            width: 150,
-            height: 220,
-            radius: 12,
+      ),
+    );
+  }
+
+  static bool _has(String? s) => s != null && s.trim().isNotEmpty;
+}
+
+/// Stock sentence with a status dot, e.g. "2 dari 3 eksemplar tersedia".
+class _StockLine extends StatelessWidget {
+  const _StockLine({required this.book});
+
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final ok = book.isAvailable == true;
+    final color = ok ? context.successText : context.labelSecondary;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            book.stockLabel!,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
           ),
         ),
       ],
@@ -493,8 +551,9 @@ class _Hero extends StatelessWidget {
   }
 }
 
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.book});
+/// 2x2 metadata grid: rating, pages, stock, category.
+class _StatsGrid extends StatelessWidget {
+  const _StatsGrid({required this.book});
 
   final Book book;
 
@@ -512,70 +571,69 @@ class _StatsRow extends StatelessWidget {
       ('Kategori', book.category.isEmpty ? '-' : book.category),
     ];
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+    Widget tile((String, String) item) => Expanded(
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: context.surface,
           shape: squircle(12),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++) ...[
-                  if (i > 0)
-                    VerticalDivider(
-                      width: 0.5,
-                      thickness: 0.5,
-                      indent: 6,
-                      endIndent: 6,
-                      color: context.separator,
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Column(
-                        children: [
-                          Text(
-                            items[i].$1.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                              color: context.labelSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            items[i].$2,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              color: context.label,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.$1.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                  color: context.labelSecondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                item.$2,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: sansStyle(
+                  20,
+                  color: context.label,
+                ).copyWith(fontFeatures: kTabular),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              tile(items[0]),
+              const SizedBox(width: 10),
+              tile(items[1]),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              tile(items[2]),
+              const SizedBox(width: 10),
+              tile(items[3]),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Sticky bar: borrow button, or the status of the loan the member already has.
+/// Sticky bottom bar: borrow button, or the status of the loan the member
+/// already has. Sits above the safe area.
 class _BorrowBar extends StatelessWidget {
   const _BorrowBar({
     required this.book,
@@ -603,6 +661,7 @@ class _BorrowBar extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   'Status pinjaman',
@@ -612,15 +671,16 @@ class _BorrowBar extends StatelessWidget {
                   loan!.statusLabel,
                   style: TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: color,
                   ),
                 ),
               ],
             ),
           ),
-          CupertinoButton(
-            minimumSize: const Size(44, 44),
+          const SizedBox(width: 12),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(minimumSize: const Size(96, 48)),
             onPressed: onViewLoan,
             child: const Text('Lihat'),
           ),

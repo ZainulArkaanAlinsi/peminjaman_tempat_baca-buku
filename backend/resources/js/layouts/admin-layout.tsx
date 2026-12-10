@@ -48,7 +48,7 @@ function NavList({ path }: { path: string }) {
                             const active = exact ? path === href : path.startsWith(href);
                             return (
                                 <li key={href}>
-                                    <Link href={href} aria-current={active ? 'page' : undefined} className={cn('flex h-10 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors', active ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent/60')}>
+                                    <Link href={href} aria-current={active ? 'page' : undefined} className={cn('flex h-10 items-center gap-2.5 rounded-[10px] px-3 text-sm transition-colors', active ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent/60')}>
                                         <Icon className="size-4" aria-hidden />
                                         {label}
                                     </Link>
@@ -85,7 +85,7 @@ export default function AdminLayout({ title, description, actions, children }: {
                 <title>{`${title} · Admin`}</title>
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
-            <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-sidebar px-3 py-4 lg:flex">
+            <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r-[0.5px] border-sidebar-border bg-sidebar px-3 py-4 backdrop-blur-2xl backdrop-saturate-150 lg:flex">
                 <Link href="/admin" className="mb-6 flex items-center gap-2.5 px-2">
                     <LogoMark className="size-7" />
                     <span className="text-sm font-semibold">Buku Siap Pinjam</span>
@@ -117,7 +117,7 @@ export default function AdminLayout({ title, description, actions, children }: {
                 <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
                     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h1>
+                            <h1 className="large-title">{title}</h1>
                             {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
                         </div>
                         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

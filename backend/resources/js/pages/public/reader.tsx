@@ -69,7 +69,7 @@ export default function Reader({ book, chapter, chapters, total }: Props) {
                             </SheetTrigger>
                             <SheetContent side="right" className="w-[88%] overflow-y-auto">
                                 <SheetHeader className="text-left">
-                                    <SheetTitle className="font-serif text-xl font-medium">Daftar bab</SheetTitle>
+                                    <SheetTitle className="font-serif text-xl font-semibold">Daftar bab</SheetTitle>
                                     <SheetDescription>{book.title}</SheetDescription>
                                 </SheetHeader>
                                 <ol className="mt-4 space-y-0.5">
@@ -93,7 +93,7 @@ export default function Reader({ book, chapter, chapters, total }: Props) {
 
             <main className="mx-auto max-w-[680px] px-5 pt-10 pb-16 sm:pt-14">
                 <p className="text-sm text-muted-foreground tabular">Bab {chapter.position}</p>
-                <h1 className="mt-1 font-serif text-3xl leading-tight font-medium tracking-tight text-balance sm:text-4xl">{chapter.title}</h1>
+                <h1 className="mt-1 font-serif text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{chapter.title}</h1>
                 <div
                     className="reader-body mt-8 font-serif leading-[1.7] text-foreground/90 [&_p]:mb-[1.1em]"
                     style={{ fontSize: `${SIZES[sizeIdx]}px` }}

@@ -8,7 +8,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
             <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
                 <Icon className="size-6" aria-hidden />
             </div>
-            <h3 className="font-serif text-xl font-medium">{title}</h3>
+            <h3 className="font-serif text-xl font-semibold">{title}</h3>
             {description && <p className="mt-1.5 max-w-sm text-sm text-muted-foreground text-balance">{description}</p>}
             {action && <div className="mt-6">{action}</div>}
         </div>

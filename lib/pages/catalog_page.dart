@@ -4,10 +4,11 @@ import 'package:get/get.dart';
 
 import '../controllers/book_controller.dart';
 import '../widgets/book_card.dart';
+import '../widgets/brand.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/state_views.dart';
 
-/// Katalog tab: search, category and availability filters, infinite list.
+/// Katalog tab: search, category and availability filters, infinite grid.
 class CatalogPage extends StatefulWidget {
   const CatalogPage({super.key});
 
@@ -87,11 +88,10 @@ class _CatalogPageState extends State<CatalogPage> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: CupertinoSearchTextField(
+              child: SearchBox(
                 controller: _search,
-                placeholder: 'Judul atau penulis',
                 onChanged: controller.search,
-                onSuffixTap: () {
+                onClear: () {
                   _search.clear();
                   controller.search('');
                 },
@@ -128,9 +128,31 @@ class _CatalogPageState extends State<CatalogPage> {
               );
             }
             final items = controller.books.toList();
-            return SliverList.builder(
-              itemCount: items.length,
-              itemBuilder: (_, i) => BookListTile(book: items[i]),
+            return SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) {
+                  // 2 columns on phones, more as the screen widens.
+                  const gap = 14.0;
+                  final inner = constraints.crossAxisExtent;
+                  final cols = ((inner + gap) / (170 + gap)).floor().clamp(
+                    2,
+                    6,
+                  );
+                  final cardWidth = (inner - gap * (cols - 1)) / cols;
+                  return SliverGrid.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: cols,
+                      crossAxisSpacing: gap,
+                      mainAxisSpacing: 22,
+                      mainAxisExtent: BookCard.heightFor(context, cardWidth),
+                    ),
+                    itemCount: items.length,
+                    itemBuilder: (_, i) =>
+                        BookCard(book: items[i], width: cardWidth),
+                  );
+                },
+              ),
             );
           }),
           SliverToBoxAdapter(

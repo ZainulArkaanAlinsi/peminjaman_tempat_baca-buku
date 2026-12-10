@@ -1,65 +1,113 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// iOS semantic system colors (Apple HIG). Use these tokens instead of raw
+/// iOS system colours (grouped background, white cells, hairline separators)
+/// with the brand forest green as the single tint. Use these tokens (or the [AppColorsX] lookups) instead of raw
 /// hex values in widgets.
 class AppColors {
   AppColors._();
 
-  // Tint: systemIndigo. 5.6:1 on white, so it is safe for small text too.
-  static const Color tint = Color(0xFF5856D6);
-  static const Color tintDark = Color(0xFF5E5CE6);
+  // Accent. Forest green is 7.1:1 on ivory, so it is safe for small text.
+  static const Color primary = Color(0xFF2F5D46);
+  static const Color primaryDark = Color(0xFF86BF9F);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color onPrimaryDark = Color(0xFF0E1A13);
+  static const Color primaryContainer = Color(0xFFDCE8E0);
+  static const Color primaryContainerDark = Color(0xFF243A2E);
 
-  static const Color red = Color(0xFFFF3B30);
-  static const Color redDark = Color(0xFFFF453A);
-  static const Color redText = Color(0xFFD70015); // high-contrast variant
-  static const Color orange = Color(0xFFFF9500);
-  static const Color green = Color(0xFF34C759);
-  static const Color blue = Color(0xFF007AFF);
-  static const Color pink = Color(0xFFFF2D55);
-  static const Color gray = Color(0xFF8E8E93);
+  static const Color amber = Color(0xFFB7791F); // stars (graphic use only)
+  static const Color amberText = Color(0xFF86550F);
+  static const Color amberTextDark = Color(0xFFE0A850);
+  static const Color success = Color(0xFF2F7A4F);
+  static const Color successDark = Color(0xFF7FD3A0);
+  static const Color danger = Color(0xFFB3261E);
+  static const Color dangerDark = Color(0xFFFF8A80);
+  static const Color oxblood = Color(0xFF7A2630);
 
   // Light
-  static const Color groupedBg = Color(0xFFF2F2F7);
+  static const Color bg = Color(0xFFF2F2F7); // iOS systemGroupedBackground
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color tertiaryBg = Color(0xFFE5E5EA);
-  static const Color label = Color(0xFF000000);
-  static const Color labelSecondary = Color(0x993C3C43); // 60%
-  static const Color labelTertiary = Color(0x4D3C3C43); // 30%, placeholder only
-  static const Color separator = Color(0x2E3C3C43); // 18%
-  static const Color fill = Color(0x1F767680); // 12%, search/text fields
+  static const Color sunken = Color(0x1F767680); // search fields, tracks
+  static const Color ink = Color(0xFF000000);
+  static const Color muted = Color(0x993C3C43); // iOS secondaryLabel
+  static const Color faint = Color(0x4D3C3C43); // tertiary, placeholder only
+  static const Color separator = Color(0x4A3C3C43); // iOS separator
 
-  // Dark
-  static const Color groupedBgDark = Color(0xFF000000);
+  // Dark: warm deep green-charcoal, never pure black.
+  static const Color bgDark = Color(0xFF000000);
   static const Color surfaceDark = Color(0xFF1C1C1E);
   static const Color elevatedDark = Color(0xFF2C2C2E);
-  static const Color tertiaryBgDark = Color(0xFF3A3A3C);
-  static const Color labelDark = Color(0xFFFFFFFF);
-  static const Color labelSecondaryDark = Color(0x99EBEBF5);
-  static const Color labelTertiaryDark = Color(0x4DEBEBF5);
-  static const Color separatorDark = Color(0x5C545458);
-  static const Color fillDark = Color(0x3D767680);
+  static const Color sunkenDark = Color(0x3D767680);
+  static const Color inkDark = Color(0xFFFFFFFF);
+  static const Color mutedDark = Color(0x99EBEBF5);
+  static const Color faintDark = Color(0x4DEBEBF5);
+  static const Color separatorDark = Color(0x99545458);
 }
 
 /// Brightness-aware lookups so widgets stay correct in light and dark mode.
 extension AppColorsX on BuildContext {
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
-  Color get groupedBg => isDark ? AppColors.groupedBgDark : AppColors.groupedBg;
+  Color get groupedBg => isDark ? AppColors.bgDark : AppColors.bg;
   Color get surface => isDark ? AppColors.surfaceDark : AppColors.surface;
-  Color get label => isDark ? AppColors.labelDark : AppColors.label;
-  Color get labelSecondary =>
-      isDark ? AppColors.labelSecondaryDark : AppColors.labelSecondary;
-  Color get labelTertiary =>
-      isDark ? AppColors.labelTertiaryDark : AppColors.labelTertiary;
+  Color get elevated => isDark ? AppColors.elevatedDark : AppColors.surface;
+  Color get sunken => isDark ? AppColors.sunkenDark : AppColors.sunken;
+  Color get label => isDark ? AppColors.inkDark : AppColors.ink;
+  Color get labelSecondary => isDark ? AppColors.mutedDark : AppColors.muted;
+  Color get labelTertiary => isDark ? AppColors.faintDark : AppColors.faint;
   Color get separator => isDark ? AppColors.separatorDark : AppColors.separator;
-  Color get fill => isDark ? AppColors.fillDark : AppColors.fill;
-  Color get tint => isDark ? AppColors.tintDark : AppColors.tint;
-  Color get destructive => isDark ? AppColors.redDark : AppColors.redText;
-  Color get successText => isDark ? AppColors.green : const Color(0xFF248A3D);
-  Color get warningText => isDark ? AppColors.orange : const Color(0xFFB25000);
+  Color get fill => sunken;
+  Color get tint => isDark ? AppColors.primaryDark : AppColors.primary;
+  Color get onTint => isDark ? AppColors.onPrimaryDark : AppColors.onPrimary;
+  Color get tintContainer =>
+      isDark ? AppColors.primaryContainerDark : AppColors.primaryContainer;
+  Color get destructive => isDark ? AppColors.dangerDark : AppColors.danger;
+  Color get successText => isDark ? AppColors.successDark : AppColors.success;
+  Color get warningText =>
+      isDark ? AppColors.amberTextDark : AppColors.amberText;
 }
 
-/// Continuous (squircle) corners, as on iOS.
+/// Serif family: only used inside generated book covers.
+const String kSerif = 'Fraunces';
+
+/// Sans body family.
+const String kSans = 'InstrumentSans';
+
+/// Numbers that line up in columns (counts, dates, stock).
+const List<FontFeature> kTabular = [FontFeature.tabularFigures()];
+
+/// UI title style: bold sans, iOS-like.
+TextStyle sansStyle(
+  double size, {
+  FontWeight weight = FontWeight.w600,
+  Color? color,
+  double height = 1.2,
+  double? letterSpacing,
+}) => TextStyle(
+  fontFamily: kSans,
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  height: height,
+  letterSpacing: letterSpacing,
+);
+
+/// Serif style for generated covers. Fraunces is a variable font.
+TextStyle serifStyle(
+  double size, {
+  FontWeight weight = FontWeight.w600,
+  Color? color,
+  double height = 1.15,
+  double? letterSpacing,
+}) => TextStyle(
+  fontFamily: kSerif,
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  height: height,
+  letterSpacing: letterSpacing,
+);
+
+/// Continuous-ish rounded corners. Kept as a helper for older call sites.
 RoundedSuperellipseBorder squircle(double radius) =>
     RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius));
 
@@ -67,93 +115,47 @@ class AppTheme {
   AppTheme._();
 
   /// Kept for older call sites.
-  static const Color primaryColor = AppColors.tint;
+  static const Color primaryColor = AppColors.primary;
 
-  // HIG text styles. The platform font is used (SF Pro on Apple devices).
-  static TextTheme _textTheme(Color label, Color secondary) => TextTheme(
-    displayLarge: TextStyle(
-      fontSize: 34,
-      fontWeight: FontWeight.w700,
-      color: label,
-      height: 1.2,
-    ),
-    displayMedium: TextStyle(
-      fontSize: 34,
-      fontWeight: FontWeight.w700,
-      color: label,
-      height: 1.2,
-    ),
-    displaySmall: TextStyle(
-      fontSize: 28,
-      fontWeight: FontWeight.w700,
-      color: label,
-      height: 1.2,
-    ),
-    headlineLarge: TextStyle(
-      fontSize: 28,
-      fontWeight: FontWeight.w700,
-      color: label,
-    ),
-    headlineMedium: TextStyle(
-      fontSize: 22,
-      fontWeight: FontWeight.w700,
-      color: label,
-    ),
-    headlineSmall: TextStyle(
-      fontSize: 20,
-      fontWeight: FontWeight.w600,
-      color: label,
-    ),
+  static TextTheme _textTheme(Color ink, Color muted) => TextTheme(
+    displayLarge: sansStyle(34, weight: FontWeight.w700, color: ink),
+    displayMedium: sansStyle(34, weight: FontWeight.w700, color: ink),
+    displaySmall: sansStyle(28, weight: FontWeight.w700, color: ink),
+    headlineLarge: sansStyle(28, weight: FontWeight.w700, color: ink),
+    headlineMedium: sansStyle(22, weight: FontWeight.w700, color: ink),
+    headlineSmall: sansStyle(20, weight: FontWeight.w600, color: ink),
     titleLarge: TextStyle(
       fontSize: 17,
       fontWeight: FontWeight.w600,
-      color: label,
+      color: ink,
     ),
     titleMedium: TextStyle(
       fontSize: 15,
       fontWeight: FontWeight.w600,
-      color: label,
+      color: ink,
     ),
     titleSmall: TextStyle(
       fontSize: 13,
       fontWeight: FontWeight.w600,
-      color: label,
+      color: ink,
     ),
-    bodyLarge: TextStyle(
-      fontSize: 17,
-      fontWeight: FontWeight.w400,
-      color: label,
-      height: 1.3,
-    ),
-    bodyMedium: TextStyle(
-      fontSize: 15,
-      fontWeight: FontWeight.w400,
-      color: label,
-      height: 1.35,
-    ),
-    bodySmall: TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w400,
-      color: secondary,
-    ),
+    bodyLarge: TextStyle(fontSize: 16, color: ink, height: 1.4),
+    bodyMedium: TextStyle(fontSize: 15, color: ink, height: 1.4),
+    bodySmall: TextStyle(fontSize: 13, color: muted, height: 1.35),
     labelLarge: TextStyle(
-      fontSize: 17,
+      fontSize: 16,
       fontWeight: FontWeight.w600,
-      color: label,
+      color: ink,
     ),
     labelMedium: TextStyle(
       fontSize: 13,
       fontWeight: FontWeight.w500,
-      color: secondary,
+      color: muted,
     ),
-    labelSmall: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      color: secondary,
-    ),
+    labelSmall: TextStyle(fontSize: 12, color: muted),
   );
 
-  static const _cupertinoTransitions = PageTransitionsTheme(
+  static const _transitions = PageTransitionsTheme(
     builders: {
       TargetPlatform.android: CupertinoPageTransitionsBuilder(),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
@@ -164,54 +166,87 @@ class AppTheme {
   );
 
   static ThemeData _build({required bool dark}) {
-    final bg = dark ? AppColors.groupedBgDark : AppColors.groupedBg;
+    final bg = dark ? AppColors.bgDark : AppColors.bg;
     final surface = dark ? AppColors.surfaceDark : AppColors.surface;
-    final label = dark ? AppColors.labelDark : AppColors.label;
-    final secondary = dark
-        ? AppColors.labelSecondaryDark
-        : AppColors.labelSecondary;
-    final tertiary = dark
-        ? AppColors.labelTertiaryDark
-        : AppColors.labelTertiary;
+    final ink = dark ? AppColors.inkDark : AppColors.ink;
+    final muted = dark ? AppColors.mutedDark : AppColors.muted;
+    final faint = dark ? AppColors.faintDark : AppColors.faint;
     final separator = dark ? AppColors.separatorDark : AppColors.separator;
-    final fill = dark ? AppColors.fillDark : AppColors.fill;
-    final tint = dark ? AppColors.tintDark : AppColors.tint;
-    final red = dark ? AppColors.redDark : AppColors.red;
-    final text = _textTheme(label, secondary);
+    final sunken = dark ? AppColors.sunkenDark : AppColors.sunken;
+    final primary = dark ? AppColors.primaryDark : AppColors.primary;
+    final onPrimary = dark ? AppColors.onPrimaryDark : AppColors.onPrimary;
+    final container = dark
+        ? AppColors.primaryContainerDark
+        : AppColors.primaryContainer;
+    final danger = dark ? AppColors.dangerDark : AppColors.danger;
+    final text = _textTheme(ink, muted);
 
-    final fieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide.none,
-    );
+    OutlineInputBorder fieldBorder(Color c, [double w = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: w == 0 ? BorderSide.none : BorderSide(color: c, width: w),
+        );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: kSans,
       brightness: dark ? Brightness.dark : Brightness.light,
       platform: TargetPlatform.iOS,
       splashFactory: NoSplash.splashFactory,
-      highlightColor: fill,
-      colorScheme: (dark ? const ColorScheme.dark() : const ColorScheme.light())
-          .copyWith(
-            primary: tint,
-            onPrimary: Colors.white,
-            secondary: tint,
-            surface: surface,
-            onSurface: label,
-            outline: secondary,
-            outlineVariant: separator,
-            error: red,
-          ),
+      highlightColor: sunken,
+      colorScheme: ColorScheme(
+        brightness: dark ? Brightness.dark : Brightness.light,
+        primary: primary,
+        onPrimary: onPrimary,
+        primaryContainer: container,
+        onPrimaryContainer: dark ? AppColors.primaryDark : AppColors.primary,
+        secondary: primary,
+        onSecondary: onPrimary,
+        secondaryContainer: container,
+        onSecondaryContainer: ink,
+        surface: surface,
+        onSurface: ink,
+        onSurfaceVariant: muted,
+        surfaceContainerHighest: sunken,
+        outline: muted,
+        outlineVariant: separator,
+        error: danger,
+        onError: Colors.white,
+      ),
       scaffoldBackgroundColor: bg,
       canvasColor: bg,
       textTheme: text,
-      pageTransitionsTheme: _cupertinoTransitions,
+      primaryTextTheme: text,
+      pageTransitionsTheme: _transitions,
       cupertinoOverrideTheme: CupertinoThemeData(
         brightness: dark ? Brightness.dark : Brightness.light,
-        primaryColor: tint,
+        primaryColor: primary,
         scaffoldBackgroundColor: bg,
-        barBackgroundColor: (dark
+        barBackgroundColor: dark
             ? const Color(0xBD1D1D1F)
-            : const Color(0xC7F9F9F9)),
+            : const Color(0xC7F9F9F9),
+        textTheme: CupertinoTextThemeData(
+          primaryColor: primary,
+          textStyle: TextStyle(fontFamily: kSans, fontSize: 16, color: ink),
+          actionTextStyle: TextStyle(
+            fontFamily: kSans,
+            fontSize: 17,
+            color: primary,
+          ),
+          navLargeTitleTextStyle: sansStyle(
+            34,
+            weight: FontWeight.w700,
+            color: ink,
+            letterSpacing: 0.3,
+          ),
+          navTitleTextStyle: sansStyle(17, color: ink),
+          tabLabelTextStyle: TextStyle(
+            fontFamily: kSans,
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            color: muted,
+          ),
+        ),
       ),
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -219,21 +254,17 @@ class AppTheme {
         centerTitle: true,
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: label,
-        iconTheme: IconThemeData(color: tint),
-        actionsIconTheme: IconThemeData(color: tint),
-        titleTextStyle: text.titleLarge,
+        foregroundColor: ink,
+        iconTheme: IconThemeData(color: primary),
+        actionsIconTheme: IconThemeData(color: primary),
+        titleTextStyle: sansStyle(17, color: ink),
       ),
-      iconTheme: IconThemeData(color: tint),
+      iconTheme: IconThemeData(color: primary),
       actionIconTheme: ActionIconThemeData(
         backButtonIconBuilder: (_) => const Icon(CupertinoIcons.back, size: 28),
         closeButtonIconBuilder: (_) => const Icon(CupertinoIcons.xmark),
       ),
-      dividerTheme: DividerThemeData(
-        color: separator,
-        thickness: 0.5,
-        space: 0.5,
-      ),
+      dividerTheme: DividerThemeData(color: separator, thickness: 1, space: 1),
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -242,62 +273,66 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: tint,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: fill,
-          disabledForegroundColor: tertiary,
+          backgroundColor: primary,
+          foregroundColor: onPrimary,
+          disabledBackgroundColor: sunken,
+          disabledForegroundColor: faint,
           elevation: 0,
-          minimumSize: const Size(44, 50),
+          minimumSize: const Size(44, 52),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: squircle(14),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: kSans,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: tint,
+          foregroundColor: primary,
           minimumSize: const Size(44, 44),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w400),
+          textStyle: const TextStyle(
+            fontFamily: kSans,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: fill,
+        fillColor: sunken,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 14,
         ),
-        hintStyle: TextStyle(color: tertiary, fontSize: 17),
-        labelStyle: TextStyle(color: secondary, fontSize: 17),
-        floatingLabelStyle: TextStyle(color: secondary, fontSize: 13),
-        prefixIconColor: secondary,
-        suffixIconColor: secondary,
-        border: fieldBorder,
-        enabledBorder: fieldBorder,
-        focusedBorder: fieldBorder.copyWith(
-          borderSide: BorderSide(color: tint, width: 1),
-        ),
-        errorBorder: fieldBorder.copyWith(borderSide: BorderSide(color: red)),
-        focusedErrorBorder: fieldBorder.copyWith(
-          borderSide: BorderSide(color: red, width: 1),
-        ),
+        hintStyle: TextStyle(color: faint, fontSize: 16),
+        labelStyle: TextStyle(color: muted, fontSize: 16),
+        floatingLabelStyle: TextStyle(color: muted, fontSize: 13),
+        prefixIconColor: muted,
+        suffixIconColor: muted,
+        border: fieldBorder(Colors.transparent, 0),
+        enabledBorder: fieldBorder(Colors.transparent, 0),
+        focusedBorder: fieldBorder(primary, 1),
+        errorBorder: fieldBorder(danger),
+        focusedErrorBorder: fieldBorder(danger, 1.5),
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: tint,
-        selectionHandleColor: tint,
-        selectionColor: tint.withValues(alpha: 0.25),
+        cursorColor: primary,
+        selectionHandleColor: primary,
+        selectionColor: primary.withValues(alpha: 0.25),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: tint,
-        linearTrackColor: fill,
+        color: primary,
+        linearTrackColor: sunken,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: dark ? AppColors.elevatedDark : surface,
         showDragHandle: true,
-        dragHandleColor: tertiary,
+        dragHandleColor: faint,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
       ),
     );

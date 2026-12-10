@@ -12,7 +12,7 @@ export const DIALOG_CLASS = 'w-[calc(100%-2rem)] max-w-md rounded-2xl';
 
 export function Panel({ title, description, actions, children, className, flush }: { title?: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string; flush?: boolean }) {
     return (
-        <section className={cn('rounded-xl border border-border bg-surface', className)}>
+        <section className={cn('rounded-xl border border-border bg-surface shadow-card', className)}>
             {(title || actions) && (
                 <header className="hairline-b flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div>
@@ -29,7 +29,7 @@ export function Panel({ title, description, actions, children, className, flush 
 
 export function Stat({ label, value, hint, tone }: { label: string; value: number | string; hint?: string; tone?: 'warning' | 'destructive' | 'success' }) {
     return (
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-xl border border-border bg-surface shadow-card p-4">
             <p className="text-xs text-muted-foreground">{label}</p>
             <p className={cn('mt-1 text-2xl font-semibold tracking-tight tabular', tone === 'warning' && 'text-warning', tone === 'destructive' && 'text-destructive', tone === 'success' && 'text-success')}>{value}</p>
             {hint && <p className="mt-0.5 text-xs text-muted-foreground tabular">{hint}</p>}
@@ -149,7 +149,7 @@ export function DataTable<T>({ rows, rowKey, columns, card, empty }: { rows: T[]
     if (rows.length === 0) return <>{empty}</>;
     return (
         <>
-            <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
+            <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface shadow-card md:block">
                 <table className="w-full text-[13px]">
                     <thead>
                         <tr className="hairline-b text-left text-xs text-muted-foreground">
@@ -175,7 +175,7 @@ export function DataTable<T>({ rows, rowKey, columns, card, empty }: { rows: T[]
             </div>
             <ul className="space-y-3 md:hidden">
                 {rows.map((row) => (
-                    <li key={rowKey(row)} className="rounded-xl border border-border bg-surface p-4">
+                    <li key={rowKey(row)} className="rounded-xl border border-border bg-surface shadow-card p-4">
                         {card(row)}
                     </li>
                 ))}

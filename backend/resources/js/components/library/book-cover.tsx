@@ -1,22 +1,73 @@
 import { cn } from '@/lib/utils';
-import { BookOpen } from 'lucide-react';
-import { useState } from 'react';
+import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 
 interface Props {
     src: string | null | undefined;
     title: string;
+    author?: string | null;
     className?: string;
     priority?: boolean;
     sizes?: string;
 }
 
-/** 2:3 cover with a typographic fallback, lazy loaded, fixed aspect ratio to avoid layout shift. */
-export function BookCover({ src, title, className, priority = false }: Props) {
+/** Book-cloth palettes: [base, deeper shade, foil/ink color]. */
+const CLOTH: [string, string, string][] = [
+    ['#2f5d46', '#1f4231', '#e9dfb8'], // forest
+    ['#7b2d33', '#561d23', '#f0d9b5'], // oxblood
+    ['#223a5e', '#15263f', '#e8dcc0'], // navy
+    ['#b9852b', '#8a5f1a', '#fbf1d6'], // ochre
+    ['#5b3a63', '#3f2547', '#ecd9c2'], // plum
+    ['#1f6b6b', '#134a4a', '#e6ecd2'], // teal
+    ['#4b5563', '#323a45', '#eadfca'], // slate
+    ['#b2573a', '#843c26', '#fbe9d0'], // terracotta
+];
+
+function hash(input: string) {
+    let h = 2166136261;
+    for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+
+/** Deterministic, typographic cover for books without artwork. */
+function GeneratedCover({ title, author }: { title: string; author?: string | null }) {
+    const [base, deep, foil] = CLOTH[hash(title.toLowerCase()) % CLOTH.length];
+    const style = {
+        '--c1': base,
+        '--c2': deep,
+        '--foil': foil,
+        backgroundColor: base,
+        backgroundImage:
+            'linear-gradient(135deg, rgb(255 255 255 / 0.14), transparent 45%, rgb(0 0 0 / 0.22)), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 4px)',
+        containerType: 'inline-size',
+    } as CSSProperties;
+    const small = title.length > 42;
+
+    return (
+        <div className="relative size-full text-center" style={style} role="img" aria-label={`Sampul ${title}`}>
+            <div className="absolute inset-[7cqw] flex flex-col items-center justify-between border border-[color:var(--foil)]/45 px-[6cqw] py-[9cqw]" style={{ color: foil }}>
+                <span className="block h-px w-[22cqw] bg-current opacity-60" aria-hidden />
+                <span className={cn('line-clamp-5 font-cover leading-[1.12] font-medium text-balance', small ? 'text-[10cqw]' : 'text-[12.5cqw]')}>{title}</span>
+                <div className="flex w-full flex-col items-center gap-[3cqw]">
+                    <span className="block size-[3cqw] rotate-45 bg-current opacity-70" aria-hidden />
+                    {author && <span className="line-clamp-2 text-[7.5cqw] leading-tight font-medium tracking-[0.12em] uppercase opacity-85">{author}</span>}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/** 2:3 cover. Real artwork when available, otherwise a generated cloth-bound cover. */
+export function BookCover({ src, title, author, className, priority = false }: Props) {
     const [failed, setFailed] = useState(false);
+    useEffect(() => setFailed(false), [src]);
     const show = src && !failed;
 
     return (
-        <div className={cn('relative aspect-[2/3] overflow-hidden rounded-[10px] bg-secondary shadow-[0_1px_2px_rgba(28,27,25,0.08),0_8px_24px_-12px_rgba(28,27,25,0.35)] dark:shadow-none', className)}>
+        <div className={cn('relative isolate aspect-[2/3] overflow-hidden rounded-[4px_8px_8px_4px] bg-secondary shadow-[0_1px_1px_rgb(28_27_25/0.12),0_10px_22px_-10px_rgb(28_27_25/0.5)] ring-1 ring-black/5 dark:ring-white/10', className)}>
             {show ? (
                 <img
                     src={src}
@@ -28,12 +79,12 @@ export function BookCover({ src, title, className, priority = false }: Props) {
                     className="size-full object-cover"
                 />
             ) : (
-                <div className="flex size-full flex-col justify-between bg-gradient-to-br from-accent to-secondary p-3">
-                    <BookOpen className="size-5 text-primary/70" aria-hidden />
-                    <span className="line-clamp-4 font-serif text-sm leading-snug font-medium text-foreground/80">{title}</span>
-                </div>
+                <GeneratedCover title={title} author={author} />
             )}
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-r from-black/15 to-transparent" aria-hidden />
+            {/* spine: hinge groove + soft shade */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-gradient-to-r from-black/30 via-black/10 to-transparent" aria-hidden />
+            <div className="pointer-events-none absolute inset-y-0 left-[7%] w-px bg-white/25" aria-hidden />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" aria-hidden />
         </div>
     );
 }

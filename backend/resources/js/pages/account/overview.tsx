@@ -19,7 +19,7 @@ interface Props {
 
 function Tile({ label, value, tone }: { label: string; value: number; tone?: 'destructive' }) {
     return (
-        <div className="rounded-2xl bg-surface p-4">
+        <div className="rounded-2xl border border-border/70 bg-surface shadow-card p-4">
             <p className="text-xs text-muted-foreground">{label}</p>
             <p className={`mt-1 text-3xl font-semibold tracking-tight tabular ${tone === 'destructive' && value > 0 ? 'text-destructive' : ''}`}>{formatNumber(value)}</p>
         </div>
@@ -102,7 +102,7 @@ export default function Overview({ activeLoans, counts, reading, notifications, 
                                 Lihat semua
                             </Link>
                         </div>
-                        <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-surface">
+                        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-card">
                             {notifications.data.map((n) => (
                                 <li key={n.id} className="flex gap-3 px-4 py-3">
                                     <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-primary'}`} aria-label={n.read ? undefined : 'Belum dibaca'} />

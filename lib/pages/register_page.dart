@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/brand.dart';
 import '../widgets/ios_widgets.dart';
 
 class RegisterPage extends StatelessWidget {
@@ -40,10 +41,13 @@ class RegisterPage extends StatelessWidget {
             bottom: 24 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
+            const Center(child: BrandMark(size: 56)),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 'Isi data diri untuk mulai meminjam dan membaca buku.',
+                textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 15, color: context.labelSecondary),
               ),
             ),

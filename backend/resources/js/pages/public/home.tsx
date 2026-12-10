@@ -1,12 +1,13 @@
 import { Seo } from '@/components/library/seo';
 import { BookCard } from '@/components/library/book-card';
+import { BookCover } from '@/components/library/book-cover';
 import { BookGrid, BookRail, Section } from '@/components/public/section';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/layouts/public-layout';
 import { formatNumber } from '@/lib/format';
 import type { Book, Category, LibraryRules, SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { BookCheck, BookOpen, ClipboardCheck, Search, Store, Users } from 'lucide-react';
+import { BookCheck, BookMarked, BookOpen, Briefcase, ClipboardCheck, Cpu, Feather, FlaskConical, Globe, Landmark, type LucideIcon, Palette, ScrollText, Search, Store, Users } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
 interface Props {
@@ -19,6 +20,43 @@ interface Props {
     rules: LibraryRules;
 }
 
+const CATEGORY_ICONS: [RegExp, LucideIcon][] = [
+    [/fiksi|novel|sastra|puisi/i, Feather],
+    [/sains|ilmu|science|biolog|fisika|kimia/i, FlaskConical],
+    [/sejarah|history|politik/i, Landmark],
+    [/tekno|komputer|program|data/i, Cpu],
+    [/klasik|filsafat|agama/i, ScrollText],
+    [/bisnis|ekonomi|manajemen|keuangan/i, Briefcase],
+    [/seni|desain|musik/i, Palette],
+    [/geografi|travel|budaya|bahasa/i, Globe],
+];
+const categoryIcon = (c: Category): LucideIcon => CATEGORY_ICONS.find(([re]) => re.test(`${c.slug} ${c.name}`))?.[1] ?? BookMarked;
+
+/** Fanned stack of real catalogue covers. Decorative; the links below carry the navigation. */
+function HeroCollage({ books }: { books: Book[] }) {
+    const picks = books.slice(0, 5);
+    if (picks.length < 3) return null;
+    const layout = [
+        'left-[2%] top-[14%] w-[34%] -rotate-[9deg]',
+        'left-[16%] top-[4%] w-[36%] -rotate-[4deg]',
+        'left-[33%] top-[0%] w-[38%] rotate-0 z-10',
+        'left-[50%] top-[8%] w-[35%] rotate-[5deg]',
+        'left-[62%] top-[18%] w-[32%] rotate-[10deg]',
+    ];
+    const order = picks.length === 5 ? [1, 2, 0, 3, 4] : picks.map((_, i) => i);
+    const slots = picks.length === 5 ? layout : layout.slice(0, picks.length).map((_, i, a) => layout[Math.round((i * 4) / (a.length - 1))]);
+    return (
+        <div className="relative mx-auto aspect-[5/4] w-full max-w-md lg:max-w-none" aria-hidden>
+            <div className="absolute inset-x-[6%] bottom-[4%] h-[14%] rounded-[50%] bg-[color:var(--ink)]/15 blur-2xl" />
+            {order.map((bi, slot) => (
+                <div key={picks[bi].id} className={`absolute ${slots[slot]} transition-transform duration-500 ease-[var(--ease-spring)] hover:-translate-y-2`}>
+                    <BookCover src={picks[bi].cover_url} title={picks[bi].title} author={picks[bi].author} priority className="w-full" />
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export default function Home({ featured, popular, latest, readable, categories, stats, rules }: Props) {
     const { auth } = usePage<SharedData>().props;
     const [q, setQ] = useState('');
@@ -27,6 +65,8 @@ export default function Home({ featured, popular, latest, readable, categories, 
         e.preventDefault();
         router.get('/katalog', q.trim() ? { q: q.trim() } : {});
     };
+
+    const heroBooks = [...featured.data, ...popular.data, ...latest.data].filter((b, i, all) => all.findIndex((x) => x.id === b.id) === i).slice(0, 5);
 
     const statItems = [
         { label: 'Judul buku', value: stats.books },
@@ -46,27 +86,37 @@ export default function Home({ featured, popular, latest, readable, categories, 
         <PublicLayout>
             <Seo title="Pinjam buku, baca di mana saja" description="Katalog perpustakaan digital dengan peminjaman buku fisik. Cari buku, ajukan pinjaman, ambil di perpustakaan." jsonLd={{ '@context': 'https://schema.org', '@type': 'Library', name: 'Buku Siap Pinjam' }} />
 
-            <section className="mx-auto max-w-6xl px-5 pt-10 pb-6 sm:px-8 sm:pt-20 sm:pb-10">
-                <p className="text-sm font-medium text-primary">Perpustakaan digital dan peminjaman buku</p>
-                <h1 className="mt-3 max-w-3xl font-serif text-[2.5rem] leading-[1.05] font-medium tracking-tight text-balance sm:text-6xl">Temukan buku berikutnya, pinjam dalam beberapa ketukan.</h1>
-                <p className="mt-5 max-w-xl text-base text-muted-foreground text-balance sm:text-lg">Lihat stok secara langsung, ajukan pinjaman dari ponsel, lalu ambil bukunya di perpustakaan.</p>
+            <div className="paper-bg">
+                <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-8 sm:px-8 sm:pt-16 sm:pb-12 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+                    <div>
+                        <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-primary">
+                            <BookOpen className="size-3.5" aria-hidden />
+                            Perpustakaan digital dan peminjaman buku
+                        </p>
+                        <h1 className="mt-5 max-w-3xl font-serif text-[2.5rem] leading-[1.04] font-bold tracking-tight text-balance sm:text-6xl">Temukan buku berikutnya, pinjam dalam beberapa ketukan.</h1>
+                        <p className="mt-5 max-w-xl text-base text-muted-foreground text-balance sm:text-lg">Lihat stok secara langsung, ajukan pinjaman dari ponsel, lalu ambil bukunya di perpustakaan.</p>
 
-                <form role="search" onSubmit={search} className="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-surface p-1.5 pl-5 shadow-[0_0_0_0.5px_var(--border)] focus-within:ring-2 focus-within:ring-ring">
-                    <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                    <label htmlFor="hero-q" className="sr-only">Cari judul, penulis, atau ISBN</label>
-                    <input id="hero-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul, penulis, atau ISBN" className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
-                    <Button type="submit" className="h-11 rounded-full px-6">Cari</Button>
-                </form>
+                        <form role="search" onSubmit={search} className="mt-8 flex max-w-xl items-center gap-2 rounded-full border border-border/70 bg-surface p-1.5 pl-5 shadow-card focus-within:ring-2 focus-within:ring-ring">
+                            <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                            <label htmlFor="hero-q" className="sr-only">Cari judul, penulis, atau ISBN</label>
+                            <input id="hero-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul, penulis, atau ISBN" className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+                            <Button type="submit" className="h-11 rounded-full px-6">Cari</Button>
+                        </form>
+                    </div>
+                    <HeroCollage books={heroBooks} />
+                </section>
 
-                <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border/60 pt-8 sm:grid-cols-4">
-                    {statItems.map((s) => (
-                        <div key={s.label}>
-                            <dd className="font-serif text-3xl font-medium tabular sm:text-4xl">{formatNumber(s.value)}</dd>
-                            <dt className="mt-1 text-sm text-muted-foreground">{s.label}</dt>
-                        </div>
-                    ))}
-                </dl>
-            </section>
+                <section className="mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14">
+                    <dl className="grid grid-cols-2 divide-border/70 rounded-2xl border border-border/70 bg-surface/80 shadow-card sm:grid-cols-4 sm:divide-x">
+                        {statItems.map((s, i) => (
+                            <div key={s.label} className={`px-5 py-5 sm:px-7 ${i % 2 === 1 ? 'border-l border-border/70 sm:border-l-0' : ''} ${i > 1 ? 'border-t border-border/70 sm:border-t-0' : ''}`}>
+                                <dd className="font-serif text-3xl font-semibold tabular sm:text-4xl">{formatNumber(s.value)}</dd>
+                                <dt className="mt-1 text-sm text-muted-foreground">{s.label}</dt>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            </div>
 
             {featured.data.length > 0 && (
                 <Section title="Pilihan pustakawan" description="Buku yang layak dibaca lebih dulu." href="/katalog?sort=rating">
@@ -91,7 +141,11 @@ export default function Home({ featured, popular, latest, readable, categories, 
                     <ul className="flex flex-wrap gap-2.5">
                         {categories.map((c) => (
                             <li key={c.slug}>
-                                <Link href={`/katalog?category=${encodeURIComponent(c.slug)}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-medium transition-colors hover:bg-accent">
+                                <Link href={`/katalog?category=${encodeURIComponent(c.slug)}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/70 bg-surface px-4 text-sm font-medium shadow-card transition-colors hover:bg-accent">
+                                    {(() => {
+                                        const Icon = categoryIcon(c);
+                                        return <Icon className="size-4 text-primary" aria-hidden />;
+                                    })()}
                                     {c.name}
                                     {c.books_count !== undefined && <span className="text-muted-foreground tabular">{c.books_count}</span>}
                                 </Link>
@@ -118,7 +172,7 @@ export default function Home({ featured, popular, latest, readable, categories, 
             <Section title="Cara meminjam" description="Empat langkah, tanpa biaya.">
                 <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {steps.map((s, i) => (
-                        <li key={s.title} className="rounded-2xl bg-surface p-5">
+                        <li key={s.title} className="rounded-2xl border border-border/70 bg-surface p-5 shadow-card">
                             <div className="flex items-center justify-between">
                                 <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-foreground">
                                     <s.icon className="size-5" aria-hidden />
@@ -136,9 +190,9 @@ export default function Home({ featured, popular, latest, readable, categories, 
             </Section>
 
             <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-8 sm:pb-20">
-                <div className="grid gap-8 rounded-3xl bg-surface p-6 sm:p-10 md:grid-cols-[1.2fr_1fr] md:items-center">
+                <div className="grid gap-8 rounded-3xl border border-border/70 bg-surface p-6 shadow-card sm:p-10 md:grid-cols-[1.2fr_1fr] md:items-center">
                     <div>
-                        <h2 className="font-serif text-2xl font-medium tracking-tight text-balance sm:text-3xl">{auth.user ? 'Lanjutkan membaca dan meminjam.' : 'Buat akun, mulai pinjam hari ini.'}</h2>
+                        <h2 className="font-serif text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{auth.user ? 'Lanjutkan membaca dan meminjam.' : 'Buat akun, mulai pinjam hari ini.'}</h2>
                         <p className="mt-2 max-w-md text-sm text-muted-foreground">
                             {auth.user ? 'Pantau status pinjaman dan buku favorit Anda dari satu tempat.' : 'Gratis. Dengan akun, Anda bisa mengajukan pinjaman, menyimpan favorit, dan membaca buku digital.'}
                         </p>
