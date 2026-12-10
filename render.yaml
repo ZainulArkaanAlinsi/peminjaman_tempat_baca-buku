@@ -16,7 +16,7 @@ services:
       - key: APP_DEBUG
         value: "false"
       - key: APP_KEY
-        sync: false
+        generateValue: true
       - key: APP_URL
         sync: false
       - key: APP_LOCALE
@@ -27,6 +27,8 @@ services:
         value: pgsql
       - key: DB_URL
         sync: false
+      - key: DB_SEARCH_PATH
+        value: bsp
       - key: SESSION_DRIVER
         value: database
       - key: SESSION_SECURE_COOKIE
@@ -35,8 +37,10 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: sync
+      # Free instances have no persistent disk: uploaded covers vanish on redeploy.
+      # Switch to s3 and fill the AWS_* keys (Supabase Storage) to keep them.
       - key: COVERS_DISK
-        value: s3
+        value: public
       - key: AWS_ACCESS_KEY_ID
         sync: false
       - key: AWS_SECRET_ACCESS_KEY
@@ -56,4 +60,4 @@ services:
       - key: LIBRARY_MAIL_NOTIFICATIONS
         value: "false"
       - key: LIBRARY_CRON_TOKEN
-        sync: false
+        generateValue: true
