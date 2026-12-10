@@ -126,7 +126,7 @@ export default function AdminLayout({ title, description, actions, children }: {
                 </main>
             </div>
             <FlashToaster />
-            <PwaManager />
+            <PwaManager offerInstall={false} />
         </div>
     );
 }

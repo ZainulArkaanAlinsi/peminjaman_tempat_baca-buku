@@ -56,7 +56,7 @@ function Stepper({ loan }: { loan: Loan }) {
                         </span>
                         <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3 pt-0.5">
                             <span className={cn('text-sm', state === 'wait' ? 'text-muted-foreground' : 'font-medium')}>{label}</span>
-                            <span className="text-xs text-muted-foreground tabular">{value ? formatDate(value) : state === 'active' ? 'Berlangsung' : ''}</span>
+                            <span className="text-xs text-muted-foreground tabular">{value ? formatDate(value) : state === 'active' ? 'Menunggu' : ''}</span>
                         </div>
                     </li>
                 );
