@@ -27,7 +27,6 @@ dependencies:
   cached_network_image: ^3.3.0
 
   # Icons
-  iconsax: ^0.0.8
 
   # Reading
   flutter_html: ^3.0.0-beta.2

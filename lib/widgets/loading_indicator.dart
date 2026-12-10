@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import '../app/theme.dart';
 
 class LoadingIndicator extends StatelessWidget {
   final String? message;
@@ -9,14 +10,15 @@ class LoadingIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(
-            color: Theme.of(context).colorScheme.primary,
-          ),
+          const CupertinoActivityIndicator(radius: 14),
           if (message != null) ...[
-            const SizedBox(height: 16),
-            Text(message!, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: 12),
+            Text(
+              message!,
+              style: TextStyle(fontSize: 15, color: context.labelSecondary),
+            ),
           ],
         ],
       ),

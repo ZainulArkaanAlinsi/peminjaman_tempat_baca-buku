@@ -1,12 +1,17 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:buku_siap_pinjam/app/routes.dart';
+import 'package:buku_siap_pinjam/widgets/book_card.dart';
 import 'package:buku_siap_pinjam/widgets/chapter_item.dart';
-import 'package:buku_siap_pinjam/widgets/custom_button.dart';
+import 'package:buku_siap_pinjam/widgets/ios_widgets.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
-import '../models/book.dart';
-import '../controllers/book_controller.dart';
+import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/book_controller.dart';
+import '../models/book.dart';
 
 class BookDetailPage extends StatelessWidget {
   final Book book;
@@ -20,57 +25,32 @@ class BookDetailPage extends StatelessWidget {
 
     return Scaffold(
       body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
         slivers: [
           SliverAppBar(
-            expandedHeight: 300,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                children: [
-                  // Book Cover Background
-                  Image.network(
-                    book.coverUrl,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey[200],
-                        child: const Icon(Iconsax.book, size: 60),
-                      );
-                    },
-                  ),
-
-                  // Gradient Overlay
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Theme.of(context).scaffoldBackgroundColor,
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            pinned: true,
+            stretch: true,
+            expandedHeight: 340,
+            backgroundColor: context.groupedBg,
             actions: [
               Obx(() {
                 final isFavorite = authController.isBookFavorite(book.id);
                 return IconButton(
+                  tooltip: isFavorite
+                      ? 'Hapus dari favorit'
+                      : 'Simpan ke favorit',
                   icon: Icon(
-                    isFavorite ? Iconsax.heart5 : Iconsax.heart,
-                    color: isFavorite ? Colors.red : null,
+                    isFavorite
+                        ? CupertinoIcons.heart_fill
+                        : CupertinoIcons.heart,
+                    color: isFavorite ? AppColors.red : context.tint,
                   ),
                   onPressed: () {
                     if (authController.currentUser.value == null) {
-                      Get.snackbar(
-                        'Info',
-                        'Masuk dulu untuk menyimpan favorit',
-                      );
+                      AppToast.show('Masuk dulu untuk menyimpan favorit.');
                       return;
                     }
+                    HapticFeedback.lightImpact();
                     if (isFavorite) {
                       authController.removeFromFavorites(book.id);
                     } else {
@@ -79,179 +59,263 @@ class BookDetailPage extends StatelessWidget {
                   },
                 );
               }),
+              const SizedBox(width: 4),
             ],
+            flexibleSpace: FlexibleSpaceBar(
+              stretchModes: const [StretchMode.zoomBackground],
+              background: _Hero(book: book),
+            ),
           ),
-
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Book Title
                   Text(
                     book.title,
-                    style: Theme.of(context).textTheme.displaySmall,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-
-                  const SizedBox(height: 8),
-
-                  // Author
+                  const SizedBox(height: 4),
                   Text(
-                    'Oleh ${book.author}',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
+                    book.author,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      color: context.labelSecondary,
                     ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Book Stats
-                  Row(
-                    children: [
-                      _buildStatItem(
-                        context,
-                        Iconsax.star,
-                        '${book.rating}',
-                        'Rating',
-                      ),
-                      _buildStatItem(
-                        context,
-                        Iconsax.people,
-                        '${book.totalReaders}',
-                        'Pembaca',
-                      ),
-                      _buildStatItem(
-                        context,
-                        Iconsax.document,
-                        '${book.pages}',
-                        'Halaman',
-                      ),
-                      _buildStatItem(
-                        context,
-                        Iconsax.category,
-                        book.category,
-                        'Kategori',
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Description
-                  Text(
-                    'Deskripsi',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    book.description,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                    textAlign: TextAlign.justify,
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // Chapters
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Daftar Isi',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      Text(
-                        '${book.chapters.length} Bab',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
             ),
           ),
-
-          // Chapters List
-          SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              final chapter = book.chapters[index];
-              return ChapterItem(
-                chapter: chapter,
-                book: book,
-                isFirst: index == 0,
-                isLast: index == book.chapters.length - 1,
-                chapterIndex: index,
-              );
-            }, childCount: book.chapters.length),
+          SliverToBoxAdapter(child: _StatsRow(book: book)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 28),
+              child: InsetGroup(
+                header: 'Tentang buku',
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      _hasDescription(book.description)
+                          ? book.description
+                          : 'Belum ada deskripsi untuk buku ini.',
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 1.45,
+                        color: context.label,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-
-          const SliverToBoxAdapter(child: SizedBox(height: 100)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 28),
+              child: InsetGroup(
+                header: 'Daftar isi · ${book.chapters.length} bab',
+                dividerIndent: 60,
+                children: [
+                  for (var i = 0; i < book.chapters.length; i++)
+                    ChapterItem(
+                      chapter: book.chapters[i],
+                      book: book,
+                      isFirst: i == 0,
+                      isLast: i == book.chapters.length - 1,
+                      chapterIndex: i,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],
       ),
+      bottomNavigationBar: _ReadBar(
+        onRead: () {
+          if (bookController.canReadBook(book)) {
+            Get.toNamed(
+              Routes.reader,
+              arguments: {'book': book, 'chapterIndex': 0},
+            );
+          } else {
+            AppToast.show(
+              'Buku ini belum bisa dibaca di aplikasi.',
+              isError: true,
+            );
+          }
+        },
+      ),
+    );
+  }
+}
 
-      // Read Button
-      bottomSheet: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
-            ),
-          ],
+bool _hasDescription(String text) {
+  final t = text.trim().toLowerCase();
+  return t.isNotEmpty && t != 'no description available';
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.book});
+
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = context.groupedBg;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Blurred cover as an ambient backdrop.
+        ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+          child: Image.network(
+            book.coverUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => ColoredBox(color: bg),
+          ),
         ),
-        child: CustomButton(
-          text: 'Baca Sekarang',
-          onPressed: () {
-            if (bookController.canReadBook(book)) {
-              Get.toNamed(
-                Routes.reader,
-                arguments: {'book': book, 'chapterIndex': 0},
-              );
-            } else {
-              Get.snackbar(
-                'Akses Dibatasi',
-                'Buku ini tidak tersedia untuk dibaca',
-                snackPosition: SnackPosition.BOTTOM,
-              );
-            }
-          },
-          icon: Iconsax.book_1,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [bg.withValues(alpha: 0.35), bg],
+              stops: const [0.0, 0.92],
+            ),
+          ),
+        ),
+        Align(
+          alignment: const Alignment(0, 0.55),
+          child: BookCover(
+            url: book.coverUrl,
+            width: 150,
+            height: 220,
+            radius: 12,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.book});
+
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      ('Rating', book.rating.toStringAsFixed(1)),
+      ('Halaman', '${book.pages}'),
+      ('Pembaca', '${book.totalReaders}'),
+      ('Kategori', book.category),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.surface,
+          shape: squircle(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0)
+                    VerticalDivider(
+                      width: 0.5,
+                      thickness: 0.5,
+                      indent: 6,
+                      endIndent: 6,
+                      color: context.separator,
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Column(
+                        children: [
+                          Text(
+                            items[i].$1.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.3,
+                              color: context.labelSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            items[i].$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              color: context.label,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildStatItem(
-    BuildContext context,
-    IconData icon,
-    String value,
-    String label,
-  ) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, size: 24, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.outline,
+/// Sticky call to action on a translucent bar above the home indicator.
+class _ReadBar extends StatelessWidget {
+  const _ReadBar({required this.onRead});
+
+  final VoidCallback onRead;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.isDark
+                ? const Color(0xBD1D1D1F)
+                : const Color(0xC7F9F9F9),
+            border: Border(
+              top: BorderSide(color: context.separator, width: 0.5),
             ),
           ),
-        ],
+          child: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: 12),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: onRead,
+                  icon: const Icon(CupertinoIcons.book_fill, size: 20),
+                  label: const Text('Baca sekarang'),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

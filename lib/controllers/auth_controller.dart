@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import '../widgets/ios_widgets.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
 
@@ -36,14 +37,10 @@ class AuthController extends GetxController {
       currentUser.value = user;
 
       Get.offAllNamed('/home');
-      Get.snackbar(
-        'Berhasil',
-        'Selamat datang kembali!',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.show('Selamat datang kembali!');
     } catch (e) {
-      errorMessage.value = e.toString();
-      Get.snackbar('Error', e.toString(), snackPosition: SnackPosition.BOTTOM);
+      errorMessage.value = _friendly(e);
+      AppToast.show(errorMessage.value, isError: true);
     } finally {
       isLoading.value = false;
     }
@@ -58,14 +55,10 @@ class AuthController extends GetxController {
       currentUser.value = user;
 
       Get.offAllNamed('/home');
-      Get.snackbar(
-        'Berhasil',
-        'Akun berhasil dibuat!',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.show('Akunmu sudah siap. Selamat membaca!');
     } catch (e) {
-      errorMessage.value = e.toString();
-      Get.snackbar('Error', e.toString(), snackPosition: SnackPosition.BOTTOM);
+      errorMessage.value = _friendly(e);
+      AppToast.show(errorMessage.value, isError: true);
     } finally {
       isLoading.value = false;
     }
@@ -76,19 +69,16 @@ class AuthController extends GetxController {
       await _authService.logout();
       currentUser.value = null;
       Get.offAllNamed('/login');
-      Get.snackbar(
-        'Berhasil',
-        'Anda telah logout',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.show('Kamu sudah keluar.');
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal logout: $e',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      debugPrint('Logout failed: $e');
+      AppToast.show('Belum bisa keluar. Coba lagi.', isError: true);
     }
   }
+
+  // "Exception: Email salah" -> "Email salah"
+  String _friendly(Object e) =>
+      e.toString().replaceFirst(RegExp(r'^\w*Exception:\s*'), '');
 
   void updateUserProfile(User updatedUser) {
     currentUser.value = updatedUser;

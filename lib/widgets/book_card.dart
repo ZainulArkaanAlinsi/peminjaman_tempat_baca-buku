@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
-import '../models/book.dart';
 import '../app/routes.dart';
+import '../app/theme.dart';
+import '../models/book.dart';
+import 'ios_widgets.dart';
 
 class BookCard extends StatelessWidget {
   final Book book;
@@ -12,103 +13,121 @@ class BookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap:
-          onTap ??
-          () {
-            Get.toNamed(Routes.bookDetail, arguments: book);
-          },
-      child: Container(
-        width: 160,
-        margin: const EdgeInsets.only(right: 16),
+    return PressableScale(
+      semanticLabel: '${book.title}, ${book.author}',
+      onTap: onTap ?? () => Get.toNamed(Routes.bookDetail, arguments: book),
+      child: SizedBox(
+        width: 150,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Book Cover
-            Container(
-              width: 160,
-              height: 220,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  book.coverUrl,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) return child;
-                    return Container(
-                      color: Colors.grey[200],
-                      child: const Center(child: CircularProgressIndicator()),
-                    );
-                  },
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[200],
-                      child: const Icon(Iconsax.book, size: 40),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Book Title
+            BookCover(url: book.coverUrl, width: 150, height: 210),
+            const SizedBox(height: 10),
             Text(
               book.title,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                height: 1.25,
+                color: context.label,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-
-            const SizedBox(height: 4),
-
-            // Author
+            const SizedBox(height: 2),
             Text(
               book.author,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: TextStyle(fontSize: 13, color: context.labelSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-
-            const SizedBox(height: 8),
-
-            // Rating and Readers
+            const SizedBox(height: 4),
             Row(
               children: [
-                Icon(Iconsax.star1, size: 16, color: Colors.amber),
-                const SizedBox(width: 4),
+                const Icon(
+                  CupertinoIcons.star_fill,
+                  size: 12,
+                  color: AppColors.orange,
+                ),
+                const SizedBox(width: 3),
                 Text(
                   book.rating.toStringAsFixed(1),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${book.totalReaders} pembaca',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.labelSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Book cover with continuous corners, a soft ambient shadow in light mode
+/// and a quiet placeholder while loading or when the image fails.
+class BookCover extends StatelessWidget {
+  const BookCover({
+    super.key,
+    required this.url,
+    required this.width,
+    required this.height,
+    this.radius = 10,
+  });
+
+  final String url;
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = ColoredBox(
+      color: context.isDark ? AppColors.elevatedDark : AppColors.tertiaryBg,
+      child: Center(
+        child: Icon(
+          CupertinoIcons.book,
+          size: 32,
+          color: context.labelTertiary,
+        ),
+      ),
+    );
+
+    return Container(
+      width: width,
+      height: height,
+      decoration: ShapeDecoration(
+        shape: squircle(radius),
+        shadows: context.isDark
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x1F000000),
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
+                ),
+              ],
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: BorderRadius.circular(radius),
+        child: Image.network(
+          url,
+          fit: BoxFit.cover,
+          width: width,
+          height: height,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return ColoredBox(
+              color: context.isDark
+                  ? AppColors.elevatedDark
+                  : AppColors.tertiaryBg,
+              child: const Center(child: CupertinoActivityIndicator()),
+            );
+          },
+          errorBuilder: (_, _, _) => placeholder,
         ),
       ),
     );

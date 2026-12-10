@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+/// Full-width primary button: 50pt tall, continuous corners (theme).
 class CustomButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
@@ -22,7 +24,6 @@ class CustomButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 56,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
@@ -30,11 +31,15 @@ class CustomButton extends StatelessWidget {
           foregroundColor: textColor,
         ),
         child: isLoading
-            ? const CircularProgressIndicator(color: Colors.white)
+            ? const CupertinoActivityIndicator()
             : icon != null
             ? Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [Icon(icon), const SizedBox(width: 8), Text(text)],
+                children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: 8),
+                  Text(text),
+                ],
               )
             : Text(text),
       ),

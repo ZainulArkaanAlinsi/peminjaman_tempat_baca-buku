@@ -5,10 +5,9 @@ import 'package:buku_siap_pinjam/models/book.dart';
 import 'package:buku_siap_pinjam/models/user.dart';
 import 'package:buku_siap_pinjam/pages/book_detail_page.dart';
 import 'package:buku_siap_pinjam/pages/reader_page.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// BookController tanpa network call saat onInit.
@@ -111,7 +110,7 @@ void main() {
     expect(find.text(book.chapters.first.title), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byIcon(Iconsax.heart));
+    await tester.tap(find.byIcon(CupertinoIcons.heart));
     await tester.pump();
     expect(authController.isBookFavorite(book.id), isTrue);
   });

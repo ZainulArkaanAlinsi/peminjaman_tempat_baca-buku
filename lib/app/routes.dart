@@ -33,7 +33,7 @@ class AppPages {
     GetPage(
       name: Routes.register,
       page: () => RegisterPage(),
-      transition: Transition.rightToLeft,
+      transition: Transition.cupertino,
     ),
     GetPage(
       name: Routes.home,
@@ -47,7 +47,7 @@ class AppPages {
         if (book is Book) return BookDetailPage(book: book);
         return const SplashPage();
       },
-      transition: Transition.rightToLeft,
+      transition: Transition.cupertino,
     ),
     GetPage(
       name: Routes.reader,
@@ -67,7 +67,7 @@ class AppPages {
     GetPage(
       name: Routes.profile,
       page: () => ProfilePage(),
-      transition: Transition.rightToLeft,
+      transition: Transition.cupertino,
     ),
   ];
 }

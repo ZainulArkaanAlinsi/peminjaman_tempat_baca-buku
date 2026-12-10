@@ -1,14 +1,14 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
+import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
-import '../controllers/book_controller.dart';
+import '../widgets/ios_widgets.dart';
 
 class ProfilePage extends StatelessWidget {
   ProfilePage({super.key});
 
   final AuthController authController = Get.find<AuthController>();
-  final BookController bookController = Get.find<BookController>();
 
   @override
   Widget build(BuildContext context) {
@@ -18,223 +18,207 @@ class ProfilePage extends StatelessWidget {
         final user = authController.currentUser.value;
 
         if (user == null) {
-          return const Center(child: Text('User tidak ditemukan'));
+          return Center(
+            child: Text(
+              'Kamu belum masuk.',
+              style: TextStyle(fontSize: 17, color: context.labelSecondary),
+            ),
+          );
         }
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              // Avatar
-              CircleAvatar(
-                radius: 60,
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.1),
-                child: user.photoUrl != null
-                    ? ClipOval(
-                        child: Image.network(
-                          user.photoUrl!,
-                          width: 120,
-                          height: 120,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Icon(
-                        Iconsax.user,
-                        size: 60,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-              ),
+        final initial = user.name.isEmpty
+            ? '?'
+            : user.name.characters.first.toUpperCase();
 
-              const SizedBox(height: 20),
-
-              // Name
-              Text(user.name, style: Theme.of(context).textTheme.displaySmall),
-
-              const SizedBox(height: 8),
-
-              // Email
-              Text(
-                user.email,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
-                ),
-              ),
-
-              const SizedBox(height: 32),
-
-              // Stats Cards
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildStatCard(
-                      context,
-                      Iconsax.book,
-                      '${user.readingHistory.length}',
-                      'Dibaca',
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildStatCard(
-                      context,
-                      Iconsax.heart,
-                      '${user.favorites.length}',
-                      'Favorit',
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 32),
-
-              // Menu Items
-              _buildMenuItem(context, Iconsax.user_edit, 'Edit Profil', () {
-                Get.snackbar('Info', 'Fitur edit profil segera hadir');
-              }),
-
-              _buildMenuItem(context, Iconsax.notification, 'Notifikasi', () {
-                Get.snackbar('Info', 'Fitur notifikasi segera hadir');
-              }),
-
-              _buildMenuItem(context, Iconsax.lock, 'Privasi & Keamanan', () {
-                Get.snackbar('Info', 'Fitur privasi segera hadir');
-              }),
-
-              _buildMenuItem(
-                context,
-                Iconsax.info_circle,
-                'Tentang Aplikasi',
-                () {
-                  _showAboutDialog(context);
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              // Logout Button
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Get.dialog(
-                      AlertDialog(
-                        title: const Text('Keluar'),
-                        content: const Text('Apakah Anda yakin ingin keluar?'),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Get.back(),
-                            child: const Text('Batal'),
-                          ),
-                          ElevatedButton(
-                            onPressed: () {
-                              Get.back();
-                              authController.logout();
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red,
-                            ),
-                            child: const Text('Keluar'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  icon: const Icon(Iconsax.logout),
-                  label: const Text('Keluar'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-              ),
-            ],
+        return ListView(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.only(
+            top: 12,
+            bottom: 32 + MediaQuery.paddingOf(context).bottom,
           ),
+          children: [
+            // Account card
+            InsetGroup(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: context.tint.withValues(alpha: 0.15),
+                        foregroundImage: user.photoUrl != null
+                            ? NetworkImage(user.photoUrl!)
+                            : null,
+                        child: Text(
+                          initial,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w600,
+                            color: context.tint,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              user.email,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: context.labelSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+
+            InsetGroup(
+              header: 'Aktivitas',
+              dividerIndent: 57,
+              children: [
+                GroupRow(
+                  leading: const SquircleIcon(
+                    icon: CupertinoIcons.book_fill,
+                    color: AppColors.blue,
+                  ),
+                  title: 'Sudah dibaca',
+                  trailing: _Count(user.readingHistory.length),
+                ),
+                GroupRow(
+                  leading: const SquircleIcon(
+                    icon: CupertinoIcons.heart_fill,
+                    color: AppColors.pink,
+                  ),
+                  title: 'Favorit',
+                  trailing: _Count(user.favorites.length),
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+
+            InsetGroup(
+              header: 'Pengaturan',
+              dividerIndent: 57,
+              children: [
+                GroupRow(
+                  leading: const SquircleIcon(
+                    icon: CupertinoIcons.person_fill,
+                    color: AppColors.gray,
+                  ),
+                  title: 'Edit profil',
+                  onTap: () => _comingSoon('Edit profil'),
+                ),
+                GroupRow(
+                  leading: const SquircleIcon(
+                    icon: CupertinoIcons.bell_fill,
+                    color: AppColors.red,
+                  ),
+                  title: 'Notifikasi',
+                  onTap: () => _comingSoon('Notifikasi'),
+                ),
+                GroupRow(
+                  leading: const SquircleIcon(
+                    icon: CupertinoIcons.lock_fill,
+                    color: AppColors.blue,
+                  ),
+                  title: 'Privasi & keamanan',
+                  onTap: () => _comingSoon('Privasi & keamanan'),
+                ),
+                GroupRow(
+                  leading: const SquircleIcon(
+                    icon: CupertinoIcons.info,
+                    color: AppColors.tint,
+                  ),
+                  title: 'Tentang aplikasi',
+                  onTap: _showAbout,
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+
+            InsetGroup(
+              children: [
+                GroupRow(
+                  title: 'Keluar',
+                  destructive: true,
+                  onTap: () async {
+                    final ok = await showIosConfirm(
+                      title: 'Keluar dari akun?',
+                      message:
+                          'Kamu perlu masuk lagi untuk membaca dan menyimpan favorit.',
+                      confirmLabel: 'Keluar',
+                      destructive: true,
+                    );
+                    if (ok) authController.logout();
+                  },
+                ),
+              ],
+            ),
+          ],
         );
       }),
     );
   }
 
-  Widget _buildStatCard(
-    BuildContext context,
-    IconData icon,
-    String value,
-    String label,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
-        ],
-      ),
-    );
+  void _comingSoon(String feature) {
+    AppToast.show('$feature akan hadir di versi berikutnya.');
   }
 
-  Widget _buildMenuItem(
-    BuildContext context,
-    IconData icon,
-    String title,
-    VoidCallback onTap,
-  ) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        title: Text(title),
-        trailing: const Icon(Iconsax.arrow_right_3, size: 20),
-        onTap: onTap,
-      ),
-    );
-  }
-
-  void _showAboutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tentang Aplikasi'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Buku Siap Pinjam',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text('Versi 1.0.0'),
-            const SizedBox(height: 16),
-            Text(
-              'Aplikasi untuk membaca buku digital dengan koleksi 100+ buku dari berbagai kategori.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
+  void _showAbout() {
+    showCupertinoDialog<void>(
+      context: Get.context!,
+      barrierDismissible: true,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('Buku Siap Pinjam'),
+        content: const Padding(
+          padding: EdgeInsets.only(top: 6),
+          child: Text(
+            'Versi 1.0.0\nBaca ratusan buku dari berbagai kategori, kapan saja.',
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Tutup')),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _Count extends StatelessWidget {
+  const _Count(this.value);
+
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      '$value',
+      style: TextStyle(
+        fontSize: 17,
+        color: context.labelSecondary,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
   }

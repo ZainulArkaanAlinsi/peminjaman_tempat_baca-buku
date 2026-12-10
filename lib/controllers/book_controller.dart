@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import '../widgets/ios_widgets.dart';
 import '../models/book.dart';
 import '../services/openlibrary_service.dart';
 
@@ -32,12 +33,6 @@ class BookController extends GetxController {
       if (books.isNotEmpty) {
         allBooks.assignAll(books);
         _applyFilters();
-        Get.snackbar(
-          'Sukses',
-          'Berhasil memuat ${books.length} buku dari Open Library',
-          snackPosition: SnackPosition.BOTTOM,
-          duration: const Duration(seconds: 2),
-        );
       } else {
         _loadDummyBooks();
       }
@@ -53,11 +48,8 @@ class BookController extends GetxController {
   void _loadDummyBooks() {
     allBooks.assignAll(generateDummyBooks());
     _applyFilters();
-    Get.snackbar(
-      'Mode Offline',
-      'Menampilkan ${allBooks.length} buku dari koleksi lokal',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 2),
+    AppToast.show(
+      'Sedang offline. Menampilkan ${allBooks.length} buku dari koleksi lokal.',
     );
   }
 

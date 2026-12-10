@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
-import '../controllers/auth_controller.dart';
 import '../app/routes.dart';
+import '../app/theme.dart';
+import '../controllers/auth_controller.dart';
+import '../widgets/ios_widgets.dart';
 
 class RegisterPage extends StatelessWidget {
   RegisterPage({super.key});
@@ -15,218 +17,161 @@ class RegisterPage extends StatelessWidget {
   final RxBool obscurePassword = true.obs;
   final RxBool obscureConfirmPassword = true.obs;
 
+  void _submit() {
+    if (_validateForm()) {
+      authController.register(
+        nameController.text.trim(),
+        emailController.text.trim(),
+        passwordController.text,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Back Button
-              IconButton(
-                onPressed: () => Get.back(),
-                icon: const Icon(Iconsax.arrow_left),
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
+      appBar: AppBar(title: const Text('Buat akun')),
+      body: AutofillGroup(
+        child: ListView(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.only(
+            top: 12,
+            bottom: 24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                'Isi data diri untuk mulai meminjam dan membaca buku.',
+                style: TextStyle(fontSize: 15, color: context.labelSecondary),
               ),
-
-              const SizedBox(height: 20),
-
-              // Title
-              Text(
-                'Daftar Akun Baru',
-                style: Theme.of(context).textTheme.displayMedium,
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                'Isi data diri Anda untuk mendaftar',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-
-              const SizedBox(height: 40),
-
-              // Name Field
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Lengkap',
-                  hintText: 'Masukkan nama lengkap',
-                  prefixIcon: Icon(Iconsax.user),
+            ),
+            const SizedBox(height: 24),
+            InsetGroup(
+              header: 'Profil',
+              children: [
+                GroupTextField(
+                  controller: nameController,
+                  placeholder: 'Nama lengkap',
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.name],
                 ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Email Field
-              TextField(
-                controller: emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  hintText: 'masukkan@email.com',
-                  prefixIcon: Icon(Iconsax.sms),
+                GroupTextField(
+                  controller: emailController,
+                  placeholder: 'Email',
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email],
                 ),
-                keyboardType: TextInputType.emailAddress,
-              ),
-
-              const SizedBox(height: 20),
-
-              // Password Field
-              Obx(
-                () => TextField(
-                  controller: passwordController,
-                  obscureText: obscurePassword.value,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    hintText: '••••••••',
-                    prefixIcon: const Icon(Iconsax.lock),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        obscurePassword.value ? Iconsax.eye_slash : Iconsax.eye,
-                      ),
-                      onPressed: () => obscurePassword.toggle(),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Confirm Password Field
-              Obx(
-                () => TextField(
-                  controller: confirmPasswordController,
-                  obscureText: obscureConfirmPassword.value,
-                  decoration: InputDecoration(
-                    labelText: 'Konfirmasi Password',
-                    hintText: '••••••••',
-                    prefixIcon: const Icon(Iconsax.lock),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        obscureConfirmPassword.value
-                            ? Iconsax.eye_slash
-                            : Iconsax.eye,
-                      ),
-                      onPressed: () => obscureConfirmPassword.toggle(),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Terms and Conditions
-              Row(
+              ],
+            ),
+            const SizedBox(height: 28),
+            Obx(
+              () => InsetGroup(
+                header: 'Kata sandi',
+                footer: 'Minimal 6 karakter.',
                 children: [
-                  Checkbox(value: true, onChanged: (value) {}),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(text: 'Saya menyetujui '),
-                          TextSpan(
-                            text: 'Syarat & Ketentuan',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const TextSpan(text: ' dan '),
-                          TextSpan(
-                            text: 'Kebijakan Privasi',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                  GroupTextField(
+                    controller: passwordController,
+                    placeholder: 'Kata sandi',
+                    obscure: obscurePassword.value,
+                    onToggleObscure: obscurePassword.toggle,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.newPassword],
+                  ),
+                  GroupTextField(
+                    controller: confirmPasswordController,
+                    placeholder: 'Ulangi kata sandi',
+                    obscure: obscureConfirmPassword.value,
+                    onToggleObscure: obscureConfirmPassword.toggle,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submit(),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 24),
-
-              // Register Button
-              Obx(
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    const TextSpan(text: 'Dengan mendaftar, kamu menyetujui '),
+                    TextSpan(
+                      text: 'Syarat & Ketentuan',
+                      style: TextStyle(color: context.tint),
+                    ),
+                    const TextSpan(text: ' dan '),
+                    TextSpan(
+                      text: 'Kebijakan Privasi',
+                      style: TextStyle(color: context.tint),
+                    ),
+                    const TextSpan(text: '.'),
+                  ],
+                ),
+                style: TextStyle(fontSize: 13, color: context.labelSecondary),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Obx(
                 () => SizedBox(
                   width: double.infinity,
-                  height: 56,
                   child: ElevatedButton(
-                    onPressed: authController.isLoading.value
-                        ? null
-                        : () {
-                            if (_validateForm()) {
-                              authController.register(
-                                nameController.text,
-                                emailController.text,
-                                passwordController.text,
-                              );
-                            }
-                          },
+                    onPressed: authController.isLoading.value ? null : _submit,
                     child: authController.isLoading.value
-                        ? const CircularProgressIndicator(color: Colors.white)
+                        ? const CupertinoActivityIndicator()
                         : const Text('Daftar'),
                   ),
                 ),
               ),
-
-              const SizedBox(height: 24),
-
-              // Login Link
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Sudah punya akun? ',
-                    style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Sudah punya akun?',
+                  style: TextStyle(fontSize: 15, color: context.labelSecondary),
+                ),
+                CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  minimumSize: const Size(44, 44),
+                  onPressed: () => Get.offNamed(Routes.login),
+                  child: Text(
+                    'Masuk',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: context.tint,
+                    ),
                   ),
-                  TextButton(
-                    onPressed: () => Get.offNamed(Routes.login),
-                    child: const Text('Masuk'),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 
   bool _validateForm() {
-    if (nameController.text.isEmpty ||
-        emailController.text.isEmpty ||
+    if (nameController.text.trim().isEmpty ||
+        emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty ||
         confirmPasswordController.text.isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Mohon isi semua field',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.show('Lengkapi semua kolom dulu.', isError: true);
       return false;
     }
 
     if (passwordController.text != confirmPasswordController.text) {
-      Get.snackbar(
-        'Error',
-        'Password dan konfirmasi password tidak sama',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.show('Kedua kata sandi belum sama.', isError: true);
       return false;
     }
 
     if (passwordController.text.length < 6) {
-      Get.snackbar(
-        'Error',
-        'Password minimal 6 karakter',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.show('Kata sandi minimal 6 karakter.', isError: true);
       return false;
     }
 
