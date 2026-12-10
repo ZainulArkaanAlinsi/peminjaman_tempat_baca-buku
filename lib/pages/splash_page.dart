@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../app/routes.dart';
+import '../controllers/auth_controller.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -41,12 +42,20 @@ class _SplashPageState extends State<SplashPage>
 
     _controller.forward();
 
-    // Navigate to login after 3 seconds
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        Get.offNamed(Routes.login);
-      }
-    });
+    _navigateNext();
+  }
+
+  // Ke home jika sesi tersimpan, selain itu ke login
+  Future<void> _navigateNext() async {
+    final authController = Get.find<AuthController>();
+    await Future.wait([
+      Future.delayed(const Duration(seconds: 3)),
+      authController.checkAuthStatus(),
+    ]);
+    if (!mounted) return;
+    Get.offNamed(
+      authController.currentUser.value != null ? Routes.home : Routes.login,
+    );
   }
 
   @override
@@ -65,7 +74,7 @@ class _SplashPageState extends State<SplashPage>
             end: Alignment.bottomRight,
             colors: [
               Theme.of(context).colorScheme.primary,
-              Theme.of(context).colorScheme.primary.withOpacity(0.7),
+              Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
               Theme.of(context).colorScheme.secondary,
             ],
           ),
@@ -90,7 +99,7 @@ class _SplashPageState extends State<SplashPage>
                           borderRadius: BorderRadius.circular(30),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
+                              color: Colors.black.withValues(alpha: 0.2),
                               blurRadius: 20,
                               offset: const Offset(0, 10),
                             ),

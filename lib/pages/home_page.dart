@@ -6,6 +6,7 @@ import 'package:iconsax/iconsax.dart';
 import '../controllers/book_controller.dart';
 import '../controllers/auth_controller.dart';
 import '../app/routes.dart';
+import '../models/book.dart';
 
 class HomePage extends StatelessWidget {
   HomePage({super.key});
@@ -76,7 +77,11 @@ class HomePage extends StatelessWidget {
               _buildBooksSection(
                 context,
                 'Buku Terbaru',
-                bookController.filteredBooks.take(10).toList(),
+                (bookController.filteredBooks.toList()..sort(
+                      (a, b) => b.publishedDate.compareTo(a.publishedDate),
+                    ))
+                    .take(10)
+                    .toList(),
               ),
             ],
           ),
@@ -94,19 +99,7 @@ class HomePage extends StatelessWidget {
         SizedBox(
           height: 50,
           child: Obx(() {
-            // derive categories from available books to avoid depending on a missing getter
-            final categories = bookController.filteredBooks
-                .map((b) {
-                  try {
-                    return (b as dynamic).category as String?;
-                  } catch (e) {
-                    return null;
-                  }
-                })
-                .where((c) => c != null)
-                .cast<String>()
-                .toSet()
-                .toList();
+            final categories = bookController.categories;
             return ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: categories.length,
@@ -119,6 +112,14 @@ class HomePage extends StatelessWidget {
                   child: FilterChip(
                     label: Text(category),
                     selected: isSelected,
+                    selectedColor: Theme.of(context).colorScheme.primary,
+                    checkmarkColor: Theme.of(context).colorScheme.onPrimary,
+                    labelStyle: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : Theme.of(context).colorScheme.primary,
+                    ),
                     onSelected: (selected) {
                       bookController.filterByCategory(category);
                     },
@@ -135,7 +136,7 @@ class HomePage extends StatelessWidget {
   Widget _buildBooksSection(
     BuildContext context,
     String title,
-    List<dynamic> books,
+    List<Book> books,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,9 +146,7 @@ class HomePage extends StatelessWidget {
           children: [
             Text(title, style: Theme.of(context).textTheme.titleLarge),
             TextButton(
-              onPressed: () {
-                bookController.filterByCategory('Semua');
-              },
+              onPressed: bookController.resetFilters,
               child: const Text('Lihat Semua'),
             ),
           ],
@@ -206,18 +205,15 @@ class HomePage extends StatelessWidget {
             hintText: 'Masukkan judul atau penulis...',
             prefixIcon: Icon(Iconsax.search_normal),
           ),
-          onChanged: (query) {
-            if (query.length >= 3) {
-              bookController.searchBooks(query);
-            }
-          },
+          onChanged: bookController.searchBooks,
+          onSubmitted: (_) => Get.back(),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Batal')),
+          TextButton(onPressed: () => Get.back(), child: const Text('Tutup')),
           TextButton(
             onPressed: () {
               Get.back();
-              bookController.searchBooks('');
+              bookController.resetFilters();
             },
             child: const Text('Reset'),
           ),

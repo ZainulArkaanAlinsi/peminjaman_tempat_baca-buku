@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../models/book.dart';
 import '../pages/splash_page.dart';
 import '../pages/login_page.dart';
 import '../pages/register_page.dart';
@@ -42,18 +43,24 @@ class AppPages {
     GetPage(
       name: Routes.bookDetail,
       page: () {
-        // Get book dari arguments
         final book = Get.arguments;
-        return BookDetailPage(book: book);
+        if (book is Book) return BookDetailPage(book: book);
+        return const SplashPage();
       },
       transition: Transition.rightToLeft,
     ),
     GetPage(
       name: Routes.reader,
       page: () {
-        // Get book dari arguments
-        final book = Get.arguments;
-        return ReaderPage(book: book);
+        // Arguments: Book, atau {'book': Book, 'chapterIndex': int}
+        final args = Get.arguments;
+        if (args is Map) {
+          return ReaderPage(
+            book: args['book'] as Book?,
+            initialChapter: (args['chapterIndex'] as int?) ?? 0,
+          );
+        }
+        return ReaderPage(book: args is Book ? args : null);
       },
       transition: Transition.downToUp,
     ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
@@ -20,7 +21,7 @@ class AuthController extends GetxController {
       final user = await _authService.getCurrentUser();
       currentUser.value = user;
     } catch (e) {
-      print('Error checking auth status: $e');
+      debugPrint('Error checking auth status: $e');
     } finally {
       isLoading.value = false;
     }

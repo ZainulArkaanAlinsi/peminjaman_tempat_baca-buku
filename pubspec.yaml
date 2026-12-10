@@ -35,6 +35,11 @@ dependencies:
   # Utilities
   intl: ^0.19.0
 
+# flutter_html 3.0.0 imports html's private src/query_selector.dart `matches`,
+# which was removed in html 0.15.7. Keep html pinned until flutter_html updates.
+dependency_overrides:
+  html: 0.15.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

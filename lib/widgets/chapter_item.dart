@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
-import '../models/book.dart' hide Chapter;
-import '../models/chapter.dart';
+import '../models/book.dart';
 import '../app/routes.dart';
 
 class ChapterItem extends StatelessWidget {
@@ -10,6 +9,7 @@ class ChapterItem extends StatelessWidget {
   final Book book;
   final bool isFirst;
   final bool isLast;
+  final int chapterIndex;
 
   const ChapterItem({
     super.key,
@@ -17,6 +17,7 @@ class ChapterItem extends StatelessWidget {
     required this.book,
     this.isFirst = false,
     this.isLast = false,
+    this.chapterIndex = 0,
   });
 
   @override
@@ -33,7 +34,7 @@ class ChapterItem extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Center(
@@ -60,7 +61,10 @@ class ChapterItem extends StatelessWidget {
         ),
         trailing: const Icon(Iconsax.arrow_right_3, size: 20),
         onTap: () {
-          Get.toNamed(Routes.reader, arguments: book);
+          Get.toNamed(
+            Routes.reader,
+            arguments: {'book': book, 'chapterIndex': chapterIndex},
+          );
         },
       ),
     );
@@ -71,7 +75,9 @@ class ChapterItem extends StatelessWidget {
     final cleanContent = content
         .replaceAll(RegExp(r'<[^>]*>'), '')
         .replaceAll('&nbsp;', ' ')
-        .replaceAll('&amp;', '&');
+        .replaceAll('&amp;', '&')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
 
     return cleanContent.length > 100
         ? '${cleanContent.substring(0, 100)}...'
