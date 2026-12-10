@@ -36,7 +36,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx tsc --noEmit
       - run: npm run build
-      - run: cp .env.example .env && php artisan key:generate
+      - run: echo "APP_KEY=" > .env && php artisan key:generate
       - name: Tests (SQLite)
         run: php artisan test
       - name: Tests (PostgreSQL, real row locks and partial indexes)
