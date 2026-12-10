@@ -29,3 +29,16 @@ Artisan::command('library:admin {email} {--name=Petugas Perpustakaan}', function
     ]);
     $this->info("Admin siap: {$user->email}");
 })->purpose('Create or promote a library admin account');
+
+Artisan::command('library:bootstrap {--min=40}', function () {
+    // Idempotent first-boot setup: default settings always, catalogue import only while the catalogue is still small.
+    foreach (\App\Models\LibrarySetting::DEFAULTS as $key => $value) {
+        \App\Models\LibrarySetting::firstOrCreate(['key' => $key], ['value' => (string) $value]);
+    }
+    if (\App\Models\Book::withTrashed()->count() >= (int) $this->option('min')) {
+        $this->info('Catalogue already seeded.');
+
+        return 0;
+    }
+    $this->call('db:seed', ['--class' => 'Database\\Seeders\\CatalogSeeder', '--force' => true]);
+})->purpose('Seed default settings and the starter catalogue on an empty database');

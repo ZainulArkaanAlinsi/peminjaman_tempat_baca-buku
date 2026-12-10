@@ -27,7 +27,7 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       # Icon font subsetting fails on this project (IconTreeShakerException), so ship full icon fonts.
-      - run: flutter build web --release --no-tree-shake-icons --base-href "/${{ github.event.repository.name }}/"
+      - run: flutter build web --release --no-tree-shake-icons --base-href "/${{ github.event.repository.name }}/" --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
       # SPA fallback so deep links and refreshes load the app.
       - run: cp build/web/index.html build/web/404.html
       - uses: actions/configure-pages@v6
