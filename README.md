@@ -1,12 +1,29 @@
 # Buku Siap Pinjam
 
 Digital library and physical book borrowing: one Laravel backend, one PostgreSQL database, three
-clients.
+clients (website with PWA, admin dashboard, Flutter app).
 
 | Part | Path | Stack |
 |---|---|---|
 | Website + PWA + admin dashboard + REST API | `backend/` | Laravel 12, Inertia 2, React 19, TypeScript, Tailwind 4, Sanctum |
 | Mobile app (Android, iOS) | repo root (`lib/`) | Flutter 3.44, GetX |
+
+## Live
+
+| What | Link |
+|---|---|
+| Website, admin (`/admin`), API (`/api/v1`) | https://buku-siap-pinjam-gos7.onrender.com |
+| Flutter web build | https://zainularkaanalinsi.github.io/peminjaman_tempat_baca-buku/ |
+| Android APK v2.0.0 | [GitHub Releases](https://github.com/ZainulArkaanAlinsi/peminjaman_tempat_baca-buku/releases/latest) |
+
+Hosted on Render's free plan: the first request after 15 minutes idle takes about a minute, and the
+free database expires on 2027-01-09. See `docs/DEPLOYMENT.md`.
+
+## Design
+
+iOS-style on every surface: grouped light background, white cells, Large Titles, glass navigation
+bars, one forest-green tint and generated cloth-style book covers. The website and admin have light
+and dark mode (Settings → Tampilan); the Flutter app uses the same look in light mode.
 
 ## Run locally
 
@@ -27,11 +44,18 @@ Flutter, against the local backend from the Android emulator:
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
+Release APK against production:
+
+```bash
+flutter build apk --release --android-skip-build-dependency-validation \
+  --dart-define=API_BASE_URL=https://buku-siap-pinjam-gos7.onrender.com/api/v1
+```
+
 ## Tests
 
 ```bash
-cd backend && php artisan test     # 62 tests
-flutter test                       # app tests
+cd backend && php artisan test     # 65 tests (CI also runs them on PostgreSQL)
+flutter test                       # 42 tests
 ```
 
 ## Docs

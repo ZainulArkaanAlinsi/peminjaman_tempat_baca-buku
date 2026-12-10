@@ -11,3 +11,8 @@
 7. You can cancel a request until you pick the book up.
 8. **Favorit**, **Ulasan** and **Notifikasi** are in your account. Classic public-domain books
    can be read online; your place is saved.
+9. Your account overview shows **Pinjaman aktif**: requests waiting for approval, books ready to
+   pick up, and books you hold. Each loan card has a status stepper (Diminta → Disetujui →
+   Dipinjam → Dikembalikan); the next step is marked *Menunggu*.
+10. The website has light and dark mode under Settings → Tampilan. The Android app is light only.
+11. Android app: download `buku-siap-pinjam.apk` from the latest GitHub release.

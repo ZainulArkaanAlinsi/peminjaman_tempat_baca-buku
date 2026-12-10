@@ -1,6 +1,6 @@
 # Feature matrix
 
-Status as of 2026-12-10. "Tested" means an automated test exercises it (backend Pest, Flutter test).
+Status as of 2026-12-11. "Tested" means an automated test exercises it (backend Pest, Flutter test).
 "Checked" means it was opened in a browser on the local server.
 
 | Feature | Backend / API | Website | Admin | Flutter | Evidence |
@@ -24,7 +24,9 @@ Status as of 2026-12-10. "Tested" means an automated test exercises it (backend 
 | Members: search, suspend, role | ✓ | – | ✓ | – | suspended token lockout in Pest |
 | Reports, audit log, library settings | ✓ | – | ✓ | – | Pest (settings applied, audit entries) |
 | SEO: titles, meta, canonical, OG, JSON-LD, sitemap, robots | ✓ | ✓ | noindex | – | Pest (sitemap/robots) |
-| PWA: manifest, icons, service worker, offline page, update prompt | ✓ | ✓ | | – | install prompt seen in Chrome; Lighthouse not run |
+| PWA: manifest, icons, service worker, offline page, update prompt | ✓ | ✓ (install banner on public pages only) | update/offline banners | – | install prompt seen in Chrome; Lighthouse not run |
+| Light and dark appearance | – | ✓ (Settings → Tampilan) | ✓ | light only | browser checked in both modes, local and production |
+| Error pages (403, 404, 429, 500, 503) | ✓ | ✓ | ✓ | – | Pest (`renders the error page for unknown admin records`); browser checked on production |
 | Private pages not cached | `Cache-Control: private, no-store` + SW skips private paths | | | | Pest |
 
 ## Cross-platform scenarios
@@ -38,7 +40,9 @@ Status as of 2026-12-10. "Tested" means an automated test exercises it (backend 
 
 ## Not done / known gaps
 
-- Flutter app not yet run against a live backend on a device.
+- Flutter APK v2.0.0 is built against the production API but not yet installed and run on a device.
+- Flutter app has no dark mode (`ThemeMode.light`).
+- Uploaded covers are lost on redeploy until `COVERS_DISK=s3` is configured.
 - iOS build needs macOS + Xcode (not available here).
 - Android Gradle needs Kotlin ≥ 2.2.20 for the current Flutter; debug APK built with `--android-skip-build-dependency-validation`.
 - Lighthouse/performance scores not measured.

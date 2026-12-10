@@ -1,6 +1,8 @@
 # Admin guide
 
-Open `/admin` with an admin account (create one with `php artisan library:admin email`).
+Open `/admin` with an admin account. On Render, list the email in `LIBRARY_ADMIN_EMAILS`; a
+registered account with that email becomes admin on the next boot. Alternatively run
+`php artisan library:admin email` from a shell.
 
 ## Daily loan desk (Peminjaman)
 1. **Menunggu persetujuan** — check the member, then **Setujui** (a copy is reserved and the member
@@ -29,4 +31,5 @@ Export the current list with **Ekspor CSV**.
 - **Ulasan**: hide inappropriate reviews (reversible) or delete.
 - **Pengaturan**: max active loans, loan days, pickup days, reminder days. Changes apply to new
   loans.
-- **Laporan** and **Log aktivitas** show real data only; every admin action is logged.
+- **Laporan** and **Log aktivitas** show real data only; every admin action is logged. "Anggota
+  baru" counts member accounts only, not admins.

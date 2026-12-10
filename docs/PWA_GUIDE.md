@@ -5,8 +5,8 @@ Files: `backend/public/manifest.webmanifest`, `backend/public/sw.js`, icons in
 `resources/js/components/library/pwa.tsx`.
 
 ## Install
-Chrome/Edge/Android show **Pasang** (our banner, dismissible) after the browser's install criteria
-are met. iOS Safari: Share → Add to Home Screen.
+Chrome/Edge/Android show **Pasang** (our banner, dismissible, public pages only — not in the
+admin) after the browser's install criteria are met. iOS Safari: Share → Add to Home Screen.
 
 ## Caching rules
 | Request | Strategy |

@@ -28,8 +28,8 @@ Both the web controllers and the API controllers call the same service classes
 
 - **Laravel 12 + Inertia + React + TypeScript** for website and admin: one deployable app,
   server-side routing, typed pages, no separate SPA API layer for the web.
-- **PostgreSQL** (Supabase, free tier). The schema uses only portable Laravel column types, so
-  MySQL 8 also works; tests run on SQLite in memory.
+- **PostgreSQL** (Render, free tier, PostgreSQL 18). The schema uses only portable Laravel column
+  types, so MySQL 8 also works; tests run on SQLite in memory and on PostgreSQL in CI.
 - **Inventory per physical copy** (`book_copies`). A loan is bound to one copy, so stock is the
   count of copies with status `available`. Lost or damaged copies are tracked individually.
 - **Concurrency**: loan approval locks the chosen copy row (`SELECT ... FOR UPDATE`) inside a
@@ -43,8 +43,9 @@ Both the web controllers and the API controllers call the same service classes
 
 ## Deployment target
 
-- Backend: Render web service (Docker), free plan.
-- Database: Supabase PostgreSQL (session pooler, `sslmode=require`).
-- Scheduler: `php artisan schedule:run` triggered daily by a GitHub Actions cron calling a
-  protected endpoint (Render free has no cron).
+- Backend: Render web service (Docker), free plan, deployed from `render.yaml` on every push to `main`.
+- Database: Render PostgreSQL 18, free plan, wired into `DB_URL` by the Blueprint (expires 2027-01-09).
+- Scheduler: `start.sh` runs `loans:maintain` on boot and hourly while awake; an hourly GitHub
+  Actions workflow wakes the instance or calls the protected `/internal/cron` endpoint.
+- Admins: `library:bootstrap` promotes registered emails listed in `LIBRARY_ADMIN_EMAILS`.
 - Flutter: API base URL from `--dart-define=API_BASE_URL=...`; no hard-coded localhost.
