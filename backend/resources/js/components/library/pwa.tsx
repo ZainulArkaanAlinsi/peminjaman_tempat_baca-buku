@@ -9,7 +9,7 @@ interface BeforeInstallPromptEvent extends Event {
 const DISMISS_KEY = 'pwa-install-dismissed';
 
 /** Registers the service worker, offers install, announces updates and offline state. */
-export function PwaManager() {
+export function PwaManager({ offerInstall = true }: { offerInstall?: boolean }) {
     const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
     const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
     const [offline, setOffline] = useState(typeof navigator !== 'undefined' && !navigator.onLine);
@@ -39,7 +39,7 @@ export function PwaManager() {
     useEffect(() => {
         const onPrompt = (e: Event) => {
             e.preventDefault();
-            if (localStorage.getItem(DISMISS_KEY)) return;
+            if (!offerInstall || localStorage.getItem(DISMISS_KEY)) return;
             setInstallEvent(e as BeforeInstallPromptEvent);
         };
         const on = () => setOffline(false);
@@ -52,7 +52,7 @@ export function PwaManager() {
             window.removeEventListener('online', on);
             window.removeEventListener('offline', off);
         };
-    }, []);
+    }, [offerInstall]);
 
     const install = async () => {
         if (!installEvent) return;

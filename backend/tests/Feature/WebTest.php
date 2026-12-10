@@ -65,6 +65,19 @@ it('blocks guests and members from admin pages', function () {
         ->assertInertia(fn (Assert $page) => $page->component('admin/dashboard')->has('overview'));
 });
 
+it('counts only members as new members in the report', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->count(2)->create();
+
+    $this->actingAs($admin)->get('/admin/laporan')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/reports')->where('newMembers', 2));
+});
+
+it('renders the error page for unknown admin records', function () {
+    $this->actingAs(User::factory()->admin()->create())->get('/admin/buku/tidak-ada')->assertNotFound()
+        ->assertInertia(fn (Assert $page) => $page->component('error')->where('status', 404));
+});
+
 it('lets an admin run the loan desk from the dashboard', function () {
     $book = Book::factory()->withCopies(1)->create();
     $admin = User::factory()->admin()->create();

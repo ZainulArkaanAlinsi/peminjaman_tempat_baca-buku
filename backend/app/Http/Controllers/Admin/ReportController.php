@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Loan;
 use App\Models\User;
@@ -26,7 +27,7 @@ class ReportController extends Controller
                 ->limit(10)
                 ->get(['id', 'name'])
                 ->map(fn ($u) => ['id' => $u->id, 'name' => $u->name, 'loans' => $u->loans_count]),
-            'newMembers' => User::where('created_at', '>=', now()->subDays(30))->count(),
+            'newMembers' => User::where('role', UserRole::Member->value)->where('created_at', '>=', now()->subDays(30))->count(),
             'requestsLast30' => Loan::where('requested_at', '>=', now()->subDays(30))->count(),
         ]);
     }

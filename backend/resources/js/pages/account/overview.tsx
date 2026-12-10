@@ -35,7 +35,7 @@ export default function Overview({ activeLoans, counts, reading, notifications, 
             <Seo title="Akun saya" noindex />
             <div className="space-y-10">
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                    <Tile label="Sedang dipinjam" value={counts.active} />
+                    <Tile label="Pinjaman aktif" value={counts.active} />
                     <Tile label="Terlambat" value={counts.overdue} tone="destructive" />
                     <Tile label="Sudah dikembalikan" value={counts.returned} />
                     <Tile label="Favorit" value={counts.favorites} />

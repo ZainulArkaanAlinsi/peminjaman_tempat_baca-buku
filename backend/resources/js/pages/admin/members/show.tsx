@@ -82,7 +82,7 @@ export default function MemberShow({ member, loans, counts }: Props) {
                     </Panel>
 
                     <div className="grid grid-cols-2 gap-3 lg:col-span-2">
-                        <Stat label="Sedang dipinjam" value={formatNumber(counts.active)} />
+                        <Stat label="Pinjaman aktif" value={formatNumber(counts.active)} />
                         <Stat label="Terlambat" value={formatNumber(counts.overdue)} tone={counts.overdue > 0 ? 'destructive' : undefined} />
                         <Stat label="Sudah dikembalikan" value={formatNumber(counts.returned)} />
                         <Stat label="Ulasan" value={formatNumber(counts.reviews)} />

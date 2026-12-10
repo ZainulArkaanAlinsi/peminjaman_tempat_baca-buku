@@ -12,8 +12,10 @@ interface Props {
 
 /** Title, description, canonical, Open Graph and optional JSON-LD for a page. */
 export function Seo({ title, description, image, noindex, jsonLd, type = 'website' }: Props) {
-    const { ziggy, name } = usePage<SharedData>().props;
-    const url = ziggy.location;
+    // Error pages are rendered by the exception handler without shared props, so fall back safely.
+    const props = usePage<Partial<SharedData>>().props;
+    const name = props.name ?? 'Buku Siap Pinjam';
+    const url = props.ziggy?.location ?? (typeof window !== 'undefined' ? window.location.href : undefined);
     const fullTitle = `${title} · ${name}`;
     return (
         <Head>
