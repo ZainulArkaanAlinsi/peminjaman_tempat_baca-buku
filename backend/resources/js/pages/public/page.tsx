@@ -198,7 +198,7 @@ export default function StaticPage({ page, rules, contact }: Props) {
         <PublicLayout>
             <Seo title={meta.title} description={meta.lead} />
             <div className="mx-auto max-w-2xl px-5 pt-10 pb-16 sm:px-8 sm:pt-16">
-                <h1 className="font-serif text-4xl leading-tight font-medium tracking-tight text-balance sm:text-5xl">{meta.title}</h1>
+                <h1 className="font-serif text-4xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">{meta.title}</h1>
                 <p className="mt-3 mb-10 text-lg text-muted-foreground text-balance">{meta.lead}</p>
                 {page === 'tentang' && <Tentang />}
                 {page === 'kontak' && <Kontak contact={contact} />}

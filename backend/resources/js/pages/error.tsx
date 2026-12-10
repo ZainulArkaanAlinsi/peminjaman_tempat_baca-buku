@@ -19,8 +19,8 @@ export default function ErrorPage({ status }: { status: 403 | 404 | 429 | 500 | 
             <Seo title={`${status} · ${title}`} noindex />
             <main className="w-full max-w-md text-center">
                 <Link href="/" aria-label="Buku Siap Pinjam, beranda" className="inline-block"><Logo /></Link>
-                <p className="mt-12 font-serif text-7xl font-medium text-primary/80 tabular">{status}</p>
-                <h1 className="mt-4 font-serif text-3xl font-medium tracking-tight text-balance">{title}</h1>
+                <p className="mt-12 font-serif text-7xl font-semibold text-primary/80 tabular">{status}</p>
+                <h1 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-balance">{title}</h1>
                 <p className="mt-3 text-muted-foreground text-balance">{text}</p>
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
                     <Button asChild className="h-12 rounded-full px-8"><Link href="/">Kembali ke beranda</Link></Button>

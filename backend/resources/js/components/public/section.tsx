@@ -10,7 +10,7 @@ export function Section({ title, description, href, hrefLabel = 'Lihat semua', c
         <section className={cn('mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14', className)}>
             <div className="mb-6 flex items-end justify-between gap-4">
                 <div className="min-w-0">
-                    <h2 className="font-serif text-2xl leading-tight font-medium tracking-tight text-balance sm:text-3xl">{title}</h2>
+                    <h2 className="font-serif text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{title}</h2>
                     {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
                 </div>
                 {href && (

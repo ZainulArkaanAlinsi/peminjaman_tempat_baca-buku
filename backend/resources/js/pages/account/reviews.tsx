@@ -34,7 +34,7 @@ export default function Reviews({ reviews }: { reviews: Paginated<Review> }) {
             ) : (
                 <ul className="space-y-3">
                     {reviews.data.map((r) => (
-                        <li key={r.id} className="flex gap-4 rounded-2xl bg-surface p-4">
+                        <li key={r.id} className="flex gap-4 rounded-2xl border border-border/70 bg-surface shadow-card p-4">
                             {r.book && (
                                 <Link href={route('books.show', r.book.slug)} className="w-14 shrink-0 sm:w-16" aria-label={`Buka ${r.book.title}`}>
                                     <BookCover src={r.book.cover_url} title={r.book.title} />
@@ -42,7 +42,7 @@ export default function Reviews({ reviews }: { reviews: Paginated<Review> }) {
                             )}
                             <div className="min-w-0 flex-1">
                                 {r.book && (
-                                    <h3 className="line-clamp-1 font-serif text-lg font-medium">
+                                    <h3 className="line-clamp-1 font-serif text-lg font-semibold">
                                         <Link href={route('books.show', r.book.slug)} className="hover:underline">
                                             {r.book.title}
                                         </Link>
