@@ -55,6 +55,8 @@ extension AppColorsX on BuildContext {
   Color get fill => isDark ? AppColors.fillDark : AppColors.fill;
   Color get tint => isDark ? AppColors.tintDark : AppColors.tint;
   Color get destructive => isDark ? AppColors.redDark : AppColors.redText;
+  Color get successText => isDark ? AppColors.green : const Color(0xFF248A3D);
+  Color get warningText => isDark ? AppColors.orange : const Color(0xFFB25000);
 }
 
 /// Continuous (squircle) corners, as on iOS.

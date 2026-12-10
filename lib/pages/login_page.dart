@@ -14,13 +14,17 @@ class LoginPage extends StatelessWidget {
   final passwordController = TextEditingController();
   final RxBool obscurePassword = true.obs;
 
-  void _submit() {
+  Future<void> _submit() async {
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
       AppToast.show('Isi email dan kata sandi dulu.', isError: true);
       return;
     }
-    authController.login(emailController.text.trim(), passwordController.text);
+    final ok = await authController.login(
+      emailController.text.trim(),
+      passwordController.text,
+    );
+    if (ok) Get.offAllNamed(Routes.home);
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
+import '../services/api_client.dart' show networkErrorMessage;
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -25,17 +26,23 @@ class _SplashPageState extends State<SplashPage>
     _navigateNext();
   }
 
-  // Ke home jika sesi tersimpan, selain itu ke login
+  bool _offline = false;
+
+  // Ke beranda jika token masih valid, selain itu ke login.
   Future<void> _navigateNext() async {
+    if (_offline) setState(() => _offline = false);
     final authController = Get.find<AuthController>();
-    await Future.wait([
-      Future.delayed(const Duration(milliseconds: 1200)),
-      authController.checkAuthStatus(),
+    final results = await Future.wait([
+      Future.delayed(const Duration(milliseconds: 900)),
+      authController.restoreSession(),
     ]);
     if (!mounted) return;
-    Get.offNamed(
-      authController.currentUser.value != null ? Routes.home : Routes.login,
-    );
+    final state = results[1] as SessionState;
+    if (state == SessionState.offline) {
+      setState(() => _offline = true);
+      return;
+    }
+    Get.offNamed(state == SessionState.signedIn ? Routes.home : Routes.login);
   }
 
   @override
@@ -86,7 +93,23 @@ class _SplashPageState extends State<SplashPage>
                   style: TextStyle(fontSize: 15, color: context.labelSecondary),
                 ),
                 const SizedBox(height: 40),
-                const CupertinoActivityIndicator(),
+                if (_offline) ...[
+                  Text(
+                    networkErrorMessage,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: context.labelSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  CupertinoButton.filled(
+                    borderRadius: BorderRadius.circular(999),
+                    onPressed: _navigateNext,
+                    child: const Text('Coba lagi'),
+                  ),
+                ] else
+                  const CupertinoActivityIndicator(),
               ],
             ),
           ),

@@ -17,14 +17,15 @@ class RegisterPage extends StatelessWidget {
   final RxBool obscurePassword = true.obs;
   final RxBool obscureConfirmPassword = true.obs;
 
-  void _submit() {
-    if (_validateForm()) {
-      authController.register(
-        nameController.text.trim(),
-        emailController.text.trim(),
-        passwordController.text,
-      );
-    }
+  Future<void> _submit() async {
+    if (!_validateForm()) return;
+    final ok = await authController.register(
+      nameController.text.trim(),
+      emailController.text.trim(),
+      passwordController.text,
+      confirmPasswordController.text,
+    );
+    if (ok) Get.offAllNamed(Routes.home);
   }
 
   @override
@@ -69,7 +70,7 @@ class RegisterPage extends StatelessWidget {
             Obx(
               () => InsetGroup(
                 header: 'Kata sandi',
-                footer: 'Minimal 6 karakter.',
+                footer: 'Minimal 8 karakter.',
                 children: [
                   GroupTextField(
                     controller: passwordController,
@@ -170,8 +171,8 @@ class RegisterPage extends StatelessWidget {
       return false;
     }
 
-    if (passwordController.text.length < 6) {
-      AppToast.show('Kata sandi minimal 6 karakter.', isError: true);
+    if (passwordController.text.length < 8) {
+      AppToast.show('Kata sandi minimal 8 karakter.', isError: true);
       return false;
     }
 
