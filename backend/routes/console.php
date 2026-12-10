@@ -35,6 +35,11 @@ Artisan::command('library:bootstrap {--min=40}', function () {
     foreach (\App\Models\LibrarySetting::DEFAULTS as $key => $value) {
         \App\Models\LibrarySetting::firstOrCreate(['key' => $key], ['value' => (string) $value]);
     }
+    foreach (\App\Models\User::whereIn('email', config('library.admin_emails'))->where('role', '!=', 'admin')->get() as $user) {
+        $user->forceFill(['role' => 'admin', 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+        \App\Models\AuditLog::record('member.promoted', $user, ['source' => 'LIBRARY_ADMIN_EMAILS']);
+        $this->info("Promoted to admin: user #{$user->id}");
+    }
     if (\App\Models\Book::withTrashed()->count() >= (int) $this->option('min')) {
         $this->info('Catalogue already seeded.');
 
