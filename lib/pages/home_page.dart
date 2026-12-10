@@ -1,223 +1,190 @@
-import 'package:buku_siap_pinjam/widgets/book_card.dart';
-import 'package:buku_siap_pinjam/widgets/loading_indicator.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
-import '../controllers/book_controller.dart';
-import '../controllers/auth_controller.dart';
-import '../app/routes.dart';
-import '../models/book.dart';
 
+import '../app/routes.dart';
+import '../app/theme.dart';
+import '../controllers/auth_controller.dart';
+import '../controllers/book_controller.dart';
+import '../controllers/notifications_controller.dart';
+import '../controllers/shell_controller.dart';
+import '../models/book.dart';
+import '../widgets/book_card.dart';
+import '../widgets/filter_pill.dart';
+import '../widgets/state_views.dart';
+
+/// Beranda tab: featured and popular shelves plus category shortcuts.
 class HomePage extends StatelessWidget {
   HomePage({super.key});
 
-  final BookController bookController = Get.find<BookController>();
-  final AuthController authController = Get.find<AuthController>();
+  final BookController books = Get.find<BookController>();
+  final AuthController auth = Get.find<AuthController>();
+  final NotificationsController notifications =
+      Get.find<NotificationsController>();
+
+  void _openCategory(String slug) {
+    books.setCategory(slug);
+    Get.find<ShellController>().goTo(ShellController.catalog);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Obx(() {
-              final user = authController.currentUser.value;
-              return Text(
-                'Halo, ${user?.name.split(' ').first ?? 'Pembaca'}!',
-                style: Theme.of(context).textTheme.titleLarge,
-              );
-            }),
-            Text(
-              'Mau baca apa hari ini?',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Iconsax.search_normal),
-            onPressed: _showSearchDialog,
-          ),
-          IconButton(
-            icon: const Icon(Iconsax.user),
-            onPressed: () {
-              Get.toNamed(Routes.profile);
-            },
-          ),
-        ],
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
       ),
-      body: Obx(() {
-        if (bookController.isLoading.value) {
-          return const LoadingIndicator(message: 'Memuat buku...');
-        }
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      slivers: [
+        largeNavBar(
+          context,
+          'Beranda',
+          trailing: _BellButton(notifications: notifications),
+        ),
+        CupertinoSliverRefreshControl(onRefresh: books.loadHome),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Obx(() {
+                  final name =
+                      auth.currentUser.value?.name.split(' ').first ??
+                      'Pembaca';
+                  return Text(
+                    'Halo, $name. Mau baca apa hari ini?',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: context.labelSecondary,
+                    ),
+                  );
+                }),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: () =>
+                      Get.find<ShellController>().goTo(ShellController.catalog),
+                  child: AbsorbPointer(
+                    child: CupertinoSearchTextField(
+                      placeholder: 'Judul atau penulis',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Obx(() {
+          if (books.homeLoading.value) {
+            return const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CupertinoActivityIndicator(radius: 14)),
+            );
+          }
+          final empty = books.featured.isEmpty && books.popular.isEmpty;
+          if (empty && books.homeError.value.isNotEmpty) {
+            return SliverFillRemaining(
+              hasScrollBody: false,
+              child: ErrorState(
+                message: books.homeError.value,
+                onRetry: books.loadHome,
+              ),
+            );
+          }
+          if (empty) {
+            return const SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: CupertinoIcons.book,
+                title: 'Belum ada buku',
+                message: 'Koleksi perpustakaan akan muncul di sini.',
+              ),
+            );
+          }
+          return SliverList.list(
             children: [
-              // Categories
-              _buildCategoriesSection(context),
+              if (books.categories.isNotEmpty) _categories(context),
+              if (books.featured.isNotEmpty)
+                _shelf(context, 'Pilihan editor', books.featured),
+              if (books.popular.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                _shelf(context, 'Paling sering dipinjam', books.popular),
+              ],
+              SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
+            ],
+          );
+        }),
+      ],
+    );
+  }
 
-              const SizedBox(height: 32),
+  Widget _categories(BuildContext context) {
+    final list = books.categories;
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        itemCount: list.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) => FilterPill(
+          label: list[i].name,
+          selected: false,
+          onTap: () => _openCategory(list[i].slug),
+        ),
+      ),
+    );
+  }
 
-              // Featured Books
-              _buildBooksSection(
-                context,
-                'Buku Populer',
-                bookController.filteredBooks,
-              ),
+  Widget _shelf(BuildContext context, String title, List<Book> items) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+        ),
+        SizedBox(
+          height: 300,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 14),
+            itemBuilder: (context, i) => BookCard(book: items[i]),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-              const SizedBox(height: 32),
+class _BellButton extends StatelessWidget {
+  const _BellButton({required this.notifications});
 
-              // New Books
-              _buildBooksSection(
-                context,
-                'Buku Terbaru',
-                (bookController.filteredBooks.toList()..sort(
-                      (a, b) => b.publishedDate.compareTo(a.publishedDate),
-                    ))
-                    .take(10)
-                    .toList(),
-              ),
+  final NotificationsController notifications;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Notifikasi',
+      button: true,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(44, 44),
+        onPressed: () => Get.toNamed(Routes.notifications),
+        child: Obx(
+          () => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(CupertinoIcons.bell, color: context.tint),
+              if (notifications.unread.value > 0)
+                Positioned(
+                  top: -6,
+                  right: -8,
+                  child: CountBadge(count: notifications.unread.value),
+                ),
             ],
           ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildCategoriesSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Kategori', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 50,
-          child: Obx(() {
-            final categories = bookController.categories;
-            return ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: categories.length,
-              itemBuilder: (context, index) {
-                final category = categories[index];
-                final isSelected =
-                    bookController.selectedCategory.value == category;
-                return Container(
-                  margin: const EdgeInsets.only(right: 12),
-                  child: FilterChip(
-                    label: Text(category),
-                    selected: isSelected,
-                    selectedColor: Theme.of(context).colorScheme.primary,
-                    checkmarkColor: Theme.of(context).colorScheme.onPrimary,
-                    labelStyle: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.onPrimary
-                          : Theme.of(context).colorScheme.primary,
-                    ),
-                    onSelected: (selected) {
-                      bookController.filterByCategory(category);
-                    },
-                  ),
-                );
-              },
-            );
-          }),
         ),
-      ],
-    );
-  }
-
-  Widget _buildBooksSection(
-    BuildContext context,
-    String title,
-    List<Book> books,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
-            TextButton(
-              onPressed: bookController.resetFilters,
-              child: const Text('Lihat Semua'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 280,
-          child: books.isEmpty
-              ? _buildEmptyState(context)
-              : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: books.length,
-                  itemBuilder: (context, index) {
-                    final book = books[index];
-                    return BookCard(book: book);
-                  },
-                ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Iconsax.book_saved,
-            size: 64,
-            color: Theme.of(context).colorScheme.outline,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Tidak ada buku ditemukan',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Coba kategori lain atau kata kunci berbeda',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showSearchDialog() {
-    showDialog(
-      context: Get.context!,
-      builder: (context) => AlertDialog(
-        title: const Text('Cari Buku'),
-        content: TextField(
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Masukkan judul atau penulis...',
-            prefixIcon: Icon(Iconsax.search_normal),
-          ),
-          onChanged: bookController.searchBooks,
-          onSubmitted: (_) => Get.back(),
-        ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Tutup')),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              bookController.resetFilters();
-            },
-            child: const Text('Reset'),
-          ),
-        ],
       ),
     );
   }

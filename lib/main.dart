@@ -1,26 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'app/bindings.dart';
 import 'app/routes.dart';
 import 'app/theme.dart';
-import 'controllers/auth_controller.dart';
-import 'controllers/book_controller.dart';
-import 'services/api_service.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize SharedPreferences
-  await Get.putAsync(() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs;
-  });
-
-  // Initialize services
-  Get.put(ApiService());
-  Get.put(AuthController());
-  Get.put(BookController());
-
+  registerDependencies();
   runApp(const MyApp());
 }
 
@@ -34,8 +20,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light,
-      initialRoute: Routes.splash, // Mulai dari splash
+      themeMode: ThemeMode.system,
+      initialRoute: Routes.splash,
       getPages: AppPages.routes,
     );
   }

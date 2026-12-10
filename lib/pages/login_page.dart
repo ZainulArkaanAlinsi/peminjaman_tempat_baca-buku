@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
-import '../controllers/auth_controller.dart';
 import '../app/routes.dart';
+import '../app/theme.dart';
+import '../controllers/auth_controller.dart';
+import '../widgets/ios_widgets.dart';
 
 class LoginPage extends StatelessWidget {
   LoginPage({super.key});
@@ -12,142 +14,137 @@ class LoginPage extends StatelessWidget {
   final passwordController = TextEditingController();
   final RxBool obscurePassword = true.obs;
 
+  Future<void> _submit() async {
+    if (emailController.text.trim().isEmpty ||
+        passwordController.text.isEmpty) {
+      AppToast.show('Isi email dan kata sandi dulu.', isError: true);
+      return;
+    }
+    final ok = await authController.login(
+      emailController.text.trim(),
+      passwordController.text,
+    );
+    if (ok) Get.offAllNamed(Routes.home);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: AutofillGroup(
+          child: ListView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.only(top: 48, bottom: 24),
             children: [
-              const SizedBox(height: 40),
-
-              // Logo/Icon
               Center(
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: context.tint,
+                    shape: squircle(22),
                   ),
-                  child: Icon(
-                    Iconsax.book,
-                    size: 60,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 40),
-
-              // Title
-              Text(
-                'Selamat Datang!',
-                style: Theme.of(context).textTheme.displayMedium,
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                'Masuk untuk melanjutkan membaca',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-
-              const SizedBox(height: 40),
-
-              // Email Field
-              TextField(
-                controller: emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  hintText: 'masukkan@email.com',
-                  prefixIcon: Icon(Iconsax.sms),
-                ),
-                keyboardType: TextInputType.emailAddress,
-              ),
-
-              const SizedBox(height: 20),
-
-              // Password Field
-              Obx(
-                () => TextField(
-                  controller: passwordController,
-                  obscureText: obscurePassword.value,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    hintText: '••••••••',
-                    prefixIcon: const Icon(Iconsax.lock),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        obscurePassword.value ? Iconsax.eye_slash : Iconsax.eye,
-                      ),
-                      onPressed: () => obscurePassword.toggle(),
+                  child: const SizedBox(
+                    width: 84,
+                    height: 84,
+                    child: Icon(
+                      CupertinoIcons.book_fill,
+                      size: 44,
+                      color: Colors.white,
                     ),
                   ),
                 ),
               ),
-
-              const SizedBox(height: 12),
-
-              // Forgot Password
+              const SizedBox(height: 24),
+              Text(
+                'Masuk',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.displaySmall,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Lanjutkan bacaanmu di Buku Siap Pinjam.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15, color: context.labelSecondary),
+              ),
+              const SizedBox(height: 32),
+              InsetGroup(
+                children: [
+                  GroupTextField(
+                    controller: emailController,
+                    placeholder: 'Email',
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.email],
+                  ),
+                  Obx(
+                    () => GroupTextField(
+                      controller: passwordController,
+                      placeholder: 'Kata sandi',
+                      obscure: obscurePassword.value,
+                      onToggleObscure: obscurePassword.toggle,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.password],
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ),
+                ],
+              ),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {
-                    Get.snackbar('Info', 'Fitur lupa password segera hadir');
-                  },
-                  child: const Text('Lupa Password?'),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Login Button
-              Obx(
-                () => SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: authController.isLoading.value
-                        ? null
-                        : () {
-                            if (emailController.text.isEmpty ||
-                                passwordController.text.isEmpty) {
-                              Get.snackbar(
-                                'Error',
-                                'Mohon isi semua field',
-                                snackPosition: SnackPosition.BOTTOM,
-                              );
-                              return;
-                            }
-                            authController.login(
-                              emailController.text,
-                              passwordController.text,
-                            );
-                          },
-                    child: authController.isLoading.value
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('Masuk'),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(44, 44),
+                    onPressed: () => AppToast.show(
+                      'Atur ulang kata sandi akan hadir di versi berikutnya.',
+                    ),
+                    child: Text(
+                      'Lupa kata sandi?',
+                      style: TextStyle(fontSize: 15, color: context.tint),
+                    ),
                   ),
                 ),
               ),
-
-              const SizedBox(height: 24),
-
-              // Register Link
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Obx(
+                  () => SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: authController.isLoading.value
+                          ? null
+                          : _submit,
+                      child: authController.isLoading.value
+                          ? const CupertinoActivityIndicator()
+                          : const Text('Masuk'),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Belum punya akun? ',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    'Belum punya akun?',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: context.labelSecondary,
+                    ),
                   ),
-                  TextButton(
+                  CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(44, 44),
                     onPressed: () => Get.toNamed(Routes.register),
-                    child: const Text('Daftar Sekarang'),
+                    child: Text(
+                      'Daftar',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: context.tint,
+                      ),
+                    ),
                   ),
                 ],
               ),

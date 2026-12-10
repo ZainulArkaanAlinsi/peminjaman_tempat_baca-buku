@@ -1,126 +1,68 @@
-import 'package:flutter/foundation.dart';
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../models/json_util.dart';
 import '../models/user.dart';
+import 'api_client.dart';
 
 class AuthService {
-  static const String _userKey = 'current_user';
+  AuthService(this.api);
 
-  Future<User?> getCurrentUser() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final userJson = prefs.getString(_userKey);
-
-      if (userJson != null) {
-        final userMap = Map<String, dynamic>.from(json.decode(userJson));
-        return User.fromMap(userMap);
-      }
-      return null;
-    } catch (e) {
-      debugPrint('Error getting current user: $e');
-      return null;
-    }
-  }
+  final ApiClient api;
 
   Future<User> login(String email, String password) async {
-    // Simulate API call delay
-    await Future.delayed(const Duration(seconds: 2));
-
-    // Simple validation
-    if (email.isEmpty || password.isEmpty) {
-      throw Exception('Email dan password harus diisi');
-    }
-
-    if (!_isValidEmail(email)) {
-      throw Exception('Format email tidak valid');
-    }
-
-    if (password.length < 6) {
-      throw Exception('Password minimal 6 karakter');
-    }
-
-    // Create user (in real app, this would come from API)
-    final user = User(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: _getNameFromEmail(email),
-      email: email,
-      photoUrl: null,
-      favorites: [],
-      readingHistory: [],
+    final json = await api.post(
+      '/auth/login',
+      body: {'email': email, 'password': password, 'device_name': _device},
     );
-
-    // Save user to shared preferences
-    await _saveUser(user);
-
-    return user;
+    return _store(json);
   }
 
-  Future<User> register(String name, String email, String password) async {
-    // Simulate API call delay
-    await Future.delayed(const Duration(seconds: 2));
-
-    // Validation
-    if (name.isEmpty || email.isEmpty || password.isEmpty) {
-      throw Exception('Semua field harus diisi');
-    }
-
-    if (!_isValidEmail(email)) {
-      throw Exception('Format email tidak valid');
-    }
-
-    if (password.length < 6) {
-      throw Exception('Password minimal 6 karakter');
-    }
-
-    if (name.length < 3) {
-      throw Exception('Nama minimal 3 karakter');
-    }
-
-    // Check if user already exists (in real app, check with API)
-    final existingUser = await getCurrentUser();
-    if (existingUser != null && existingUser.email == email) {
-      throw Exception('Email sudah terdaftar');
-    }
-
-    // Create new user
-    final user = User(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: name,
-      email: email,
-      photoUrl: null,
-      favorites: [],
-      readingHistory: [],
+  Future<User> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final json = await api.post(
+      '/auth/register',
+      body: {
+        'name': name,
+        'email': email,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+        'device_name': _device,
+      },
     );
-
-    // Save user to shared preferences
-    await _saveUser(user);
-
-    return user;
+    return _store(json);
   }
+
+  Future<User> _store(dynamic json) async {
+    final map = json as Map<String, dynamic>;
+    await api.setToken('${map['token']}');
+    return User.fromJson(unwrap(map['user']));
+  }
+
+  /// Validates the stored token. Throws [ApiException] (401 clears the token).
+  Future<User> me() async => User.fromJson(unwrap(await api.get('/auth/me')));
+
+  Future<User> updateProfile({
+    required String name,
+    required String email,
+    String? phone,
+  }) async => User.fromJson(
+    unwrap(
+      await api.put(
+        '/auth/profile',
+        body: {'name': name, 'email': email, 'phone': phone},
+      ),
+    ),
+  );
 
   Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_userKey);
+    try {
+      await api.post('/auth/logout');
+    } finally {
+      await api.clearToken();
+    }
   }
 
-  Future<void> updateUser(User user) async {
-    await _saveUser(user);
-  }
-
-  Future<void> _saveUser(User user) async {
-    final prefs = await SharedPreferences.getInstance();
-    final userJson = json.encode(user.toMap());
-    await prefs.setString(_userKey, userJson);
-  }
-
-  bool _isValidEmail(String email) {
-    final emailRegex = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-    );
-    return emailRegex.hasMatch(email);
-  }
-
-  String _getNameFromEmail(String email) {
-    return email.split('@').first;
-  }
+  static const _device = 'buku-siap-pinjam-app';
 }

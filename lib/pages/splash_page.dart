@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 import '../app/routes.dart';
+import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
+import '../services/api_client.dart' show networkErrorMessage;
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -13,49 +15,34 @@ class SplashPage extends StatefulWidget {
 
 class _SplashPageState extends State<SplashPage>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _scaleAnimation;
+  late final AnimationController _controller = AnimationController(
+    duration: const Duration(milliseconds: 700),
+    vsync: this,
+  )..forward();
 
   @override
   void initState() {
     super.initState();
-
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 2000),
-      vsync: this,
-    );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
-      ),
-    );
-
-    _scaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
-      ),
-    );
-
-    _controller.forward();
-
     _navigateNext();
   }
 
-  // Ke home jika sesi tersimpan, selain itu ke login
+  bool _offline = false;
+
+  // Ke beranda jika token masih valid, selain itu ke login.
   Future<void> _navigateNext() async {
+    if (_offline) setState(() => _offline = false);
     final authController = Get.find<AuthController>();
-    await Future.wait([
-      Future.delayed(const Duration(seconds: 3)),
-      authController.checkAuthStatus(),
+    final results = await Future.wait([
+      Future.delayed(const Duration(milliseconds: 900)),
+      authController.restoreSession(),
     ]);
     if (!mounted) return;
-    Get.offNamed(
-      authController.currentUser.value != null ? Routes.home : Routes.login,
-    );
+    final state = results[1] as SessionState;
+    if (state == SessionState.offline) {
+      setState(() => _offline = true);
+      return;
+    }
+    Get.offNamed(state == SessionState.signedIn ? Routes.home : Routes.login);
   }
 
   @override
@@ -66,95 +53,65 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final curve = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Theme.of(context).colorScheme.primary,
-              Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-              Theme.of(context).colorScheme.secondary,
-            ],
-          ),
-        ),
-        child: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              return FadeTransition(
-                opacity: _fadeAnimation,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // App Icon
-                      Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Iconsax.book_1,
-                          size: 60,
-                          color: Color(0xFF6366F1),
-                        ),
-                      ),
-
-                      const SizedBox(height: 32),
-
-                      // App Name
-                      const Text(
-                        'Buku Siap Pinjam',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Tagline
-                      Text(
-                        'Baca buku kapan saja, dimana saja',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontWeight: FontWeight.w300,
-                        ),
-                      ),
-
-                      const SizedBox(height: 60),
-
-                      // Loading Indicator
-                      SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                      ),
-                    ],
+      backgroundColor: context.surface,
+      body: Center(
+        child: FadeTransition(
+          opacity: curve,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.92, end: 1).animate(curve),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: context.tint,
+                    shape: squircle(26),
+                  ),
+                  child: const SizedBox(
+                    width: 100,
+                    height: 100,
+                    child: Icon(
+                      CupertinoIcons.book_fill,
+                      size: 52,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              );
-            },
+                const SizedBox(height: 20),
+                Text(
+                  'Buku Siap Pinjam',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Baca kapan saja, di mana saja.',
+                  style: TextStyle(fontSize: 15, color: context.labelSecondary),
+                ),
+                const SizedBox(height: 40),
+                if (_offline) ...[
+                  Text(
+                    networkErrorMessage,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: context.labelSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  CupertinoButton.filled(
+                    borderRadius: BorderRadius.circular(999),
+                    onPressed: _navigateNext,
+                    child: const Text('Coba lagi'),
+                  ),
+                ] else
+                  const CupertinoActivityIndicator(),
+              ],
+            ),
           ),
         ),
       ),

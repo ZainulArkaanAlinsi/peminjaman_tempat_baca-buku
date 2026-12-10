@@ -1,16 +1,40 @@
-# buku_siap_pinjam
+# Buku Siap Pinjam
 
-A new Flutter project.
+Digital library and physical book borrowing: one Laravel backend, one PostgreSQL database, three
+clients.
 
-## Getting Started
+| Part | Path | Stack |
+|---|---|---|
+| Website + PWA + admin dashboard + REST API | `backend/` | Laravel 12, Inertia 2, React 19, TypeScript, Tailwind 4, Sanctum |
+| Mobile app (Android, iOS) | repo root (`lib/`) | Flutter 3.44, GetX |
 
-This project is a starting point for a Flutter application.
+## Run locally
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+cd backend
+composer install && npm install
+cp .env.example .env && php artisan key:generate   # SQLite by default
+php artisan migrate --seed                          # real catalogue from Open Library
+composer run dev                                    # http://127.0.0.1:8000
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+Local seed accounts (local environment only, password `password`): `admin@bukusiappinjam.test`
+(admin) and `anggota@bukusiappinjam.test` (member).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Flutter, against the local backend from the Android emulator:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+```
+
+## Tests
+
+```bash
+cd backend && php artisan test     # 62 tests
+flutter test                       # app tests
+```
+
+## Docs
+`docs/PROJECT_AUDIT.md`, `SYSTEM_ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_SPECIFICATION.md`,
+`FEATURE_MATRIX.md`, `DEPLOYMENT.md`, `ADMIN_GUIDE.md`, `USER_GUIDE.md`, `FLUTTER_INTEGRATION.md`,
+`PWA_GUIDE.md`, `PRODUCTION_CHECKLIST.md`.

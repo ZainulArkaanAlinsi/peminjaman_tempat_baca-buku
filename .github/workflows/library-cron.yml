@@ -1,0 +1,19 @@
+name: Library scheduler
+
+# Render's free plan has no cron. This calls the protected endpoint hourly to mark overdue loans,
+# send due-date reminders and expire unclaimed approvals.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    if: ${{ vars.LIBRARY_URL != '' }}
+    steps:
+      - name: Trigger loans:maintain
+        run: |
+          curl -fsS -X POST "${{ vars.LIBRARY_URL }}/internal/cron" \
+            -H "Authorization: Bearer ${{ secrets.LIBRARY_CRON_TOKEN }}" \
+            -H "Accept: application/json"

@@ -1,132 +1,140 @@
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+
+import '../app/routes.dart';
 import '../models/user.dart';
+import '../services/api_client.dart';
 import '../services/auth_service.dart';
+import '../utils/helpers.dart';
+import '../widgets/ios_widgets.dart';
+import 'book_controller.dart';
+import 'favorites_controller.dart';
+import 'loans_controller.dart';
+import 'notifications_controller.dart';
+
+enum SessionState { signedIn, signedOut, offline }
 
 class AuthController extends GetxController {
-  final AuthService _authService = AuthService();
+  AuthController({AuthService? service, ApiClient? api})
+    : _service = service ?? Get.find<AuthService>(),
+      _api = api ?? Get.find<ApiClient>();
+
+  final AuthService _service;
+  final ApiClient _api;
+
   final Rx<User?> currentUser = Rx<User?>(null);
   final RxBool isLoading = false.obs;
-  final RxString errorMessage = ''.obs;
 
   @override
   void onInit() {
     super.onInit();
-    checkAuthStatus();
+    _api.onUnauthorized = _onSessionExpired;
   }
 
-  Future<void> checkAuthStatus() async {
+  bool get isLoggedIn => currentUser.value != null;
+
+  /// Checks the stored token against /auth/me.
+  Future<SessionState> restoreSession() async {
+    await _api.loadToken();
+    if (!_api.hasToken) return SessionState.signedOut;
     try {
-      isLoading.value = true;
-      final user = await _authService.getCurrentUser();
-      currentUser.value = user;
+      currentUser.value = await _service.me();
+      return SessionState.signedIn;
+    } on ApiException catch (e) {
+      if (e.isNetwork || e.status >= 500) return SessionState.offline;
+      await _api.clearToken();
+      return SessionState.signedOut;
+    }
+  }
+
+  /// Returns true on success. Errors are shown as a toast.
+  Future<bool> login(String email, String password) =>
+      _authenticate(() => _service.login(email, password));
+
+  Future<bool> register(
+    String name,
+    String email,
+    String password,
+    String confirmation,
+  ) => _authenticate(
+    () => _service.register(
+      name: name,
+      email: email,
+      password: password,
+      passwordConfirmation: confirmation,
+    ),
+  );
+
+  Future<bool> _authenticate(Future<User> Function() action) async {
+    isLoading.value = true;
+    try {
+      currentUser.value = await action();
+      return true;
     } catch (e) {
-      debugPrint('Error checking auth status: $e');
+      AppToast.show(Helpers.errorText(e), isError: true);
+      return false;
     } finally {
       isLoading.value = false;
     }
   }
 
-  Future<void> login(String email, String password) async {
+  Future<bool> updateProfile({
+    required String name,
+    required String email,
+    String? phone,
+  }) async {
+    isLoading.value = true;
     try {
-      isLoading.value = true;
-      errorMessage.value = '';
-
-      final user = await _authService.login(email, password);
-      currentUser.value = user;
-
-      Get.offAllNamed('/home');
-      Get.snackbar(
-        'Berhasil',
-        'Selamat datang kembali!',
-        snackPosition: SnackPosition.BOTTOM,
+      currentUser.value = await _service.updateProfile(
+        name: name,
+        email: email,
+        phone: phone,
       );
+      AppToast.show('Profil diperbarui.');
+      return true;
     } catch (e) {
-      errorMessage.value = e.toString();
-      Get.snackbar('Error', e.toString(), snackPosition: SnackPosition.BOTTOM);
+      AppToast.show(Helpers.errorText(e), isError: true);
+      return false;
     } finally {
       isLoading.value = false;
     }
   }
 
-  Future<void> register(String name, String email, String password) async {
+  /// Re-reads the user (e.g. on app resume). Silent on failure.
+  Future<void> refreshUser() async {
+    if (!isLoggedIn) return;
     try {
-      isLoading.value = true;
-      errorMessage.value = '';
-
-      final user = await _authService.register(name, email, password);
-      currentUser.value = user;
-
-      Get.offAllNamed('/home');
-      Get.snackbar(
-        'Berhasil',
-        'Akun berhasil dibuat!',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } catch (e) {
-      errorMessage.value = e.toString();
-      Get.snackbar('Error', e.toString(), snackPosition: SnackPosition.BOTTOM);
-    } finally {
-      isLoading.value = false;
-    }
+      currentUser.value = await _service.me();
+    } catch (_) {}
   }
 
   Future<void> logout() async {
     try {
-      await _authService.logout();
-      currentUser.value = null;
-      Get.offAllNamed('/login');
-      Get.snackbar(
-        'Berhasil',
-        'Anda telah logout',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal logout: $e',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      await _service.logout();
+    } catch (_) {
+      await _api.clearToken();
     }
+    _resetSession();
+    Get.offAllNamed(Routes.login);
   }
 
-  void updateUserProfile(User updatedUser) {
-    currentUser.value = updatedUser;
-    _authService.updateUser(updatedUser);
+  void _onSessionExpired() {
+    if (!isLoggedIn) return;
+    _resetSession();
+    Get.offAllNamed(Routes.login);
+    AppToast.show('Sesi berakhir. Silakan masuk lagi.', isError: true);
   }
 
-  void addToFavorites(String bookId) {
-    final user = currentUser.value;
-    if (user != null && !user.favorites.contains(bookId)) {
-      final updatedUser = user.copyWith(favorites: [...user.favorites, bookId]);
-      currentUser.value = updatedUser;
-      _authService.updateUser(updatedUser);
+  void _resetSession() {
+    currentUser.value = null;
+    if (Get.isRegistered<LoansController>()) {
+      Get.find<LoansController>().reset();
     }
-  }
-
-  void removeFromFavorites(String bookId) {
-    final user = currentUser.value;
-    if (user != null) {
-      final updatedUser = user.copyWith(
-        favorites: user.favorites.where((id) => id != bookId).toList(),
-      );
-      currentUser.value = updatedUser;
-      _authService.updateUser(updatedUser);
+    if (Get.isRegistered<FavoritesController>()) {
+      Get.find<FavoritesController>().reset();
     }
-  }
-
-  void addToReadingHistory(String bookId) {
-    final user = currentUser.value;
-    if (user != null && !user.readingHistory.contains(bookId)) {
-      final updatedUser = user.copyWith(
-        readingHistory: [...user.readingHistory, bookId],
-      );
-      currentUser.value = updatedUser;
-      _authService.updateUser(updatedUser);
+    if (Get.isRegistered<NotificationsController>()) {
+      Get.find<NotificationsController>().reset();
     }
-  }
-
-  bool isBookFavorite(String bookId) {
-    return currentUser.value?.favorites.contains(bookId) ?? false;
+    if (Get.isRegistered<BookController>()) Get.find<BookController>().reset();
   }
 }

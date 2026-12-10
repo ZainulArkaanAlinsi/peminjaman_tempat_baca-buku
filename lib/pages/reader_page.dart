@@ -1,217 +1,312 @@
+import 'dart:ui' show FontFeature, ImageFilter;
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:iconsax/iconsax.dart';
-import '../controllers/auth_controller.dart';
+import 'package:get/get.dart';
+
+import '../app/theme.dart';
 import '../models/book.dart';
+import '../models/chapter.dart';
+import '../services/reading_service.dart';
+import '../utils/helpers.dart';
+import '../widgets/state_views.dart';
 
+/// Reads a digital book chapter by chapter, saving and resuming progress.
 class ReaderPage extends StatefulWidget {
-  final Book? book;
-  final int initialChapter;
+  const ReaderPage({super.key, required this.book, ReadingService? service})
+    : _service = service;
 
-  const ReaderPage({super.key, required this.book, this.initialChapter = 0});
+  final Book book;
+  final ReadingService? _service;
 
   @override
   State<ReaderPage> createState() => _ReaderPageState();
 }
 
 class _ReaderPageState extends State<ReaderPage> {
-  late PageController pageController;
-  int currentPage = 0;
+  late final ReadingService _service =
+      widget._service ?? Get.find<ReadingService>();
+  PageController? _pages;
+  List<ChapterSummary> _chapters = const [];
+  final Map<int, Future<Chapter>> _cache = {};
+  bool _loading = true;
+  String? _error;
+  int _current = 0;
 
   @override
   void initState() {
     super.initState();
-    final book = widget.book;
-    final chapterCount = book?.chapters.length ?? 0;
-    currentPage = chapterCount == 0
-        ? 0
-        : widget.initialChapter.clamp(0, chapterCount - 1);
-    pageController = PageController(initialPage: currentPage);
-
-    if (book != null && Get.isRegistered<AuthController>()) {
-      Get.find<AuthController>().addToReadingHistory(book.id);
-    }
+    _init();
   }
 
   @override
   void dispose() {
-    pageController.dispose();
+    _pages?.dispose();
     super.dispose();
   }
+
+  Future<void> _init() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final slug = widget.book.slug;
+      final chapters = await _service.chapters(slug);
+      var start = 0;
+      try {
+        final progress = await _service.progress(slug);
+        start = chapters.indexWhere(
+          (c) => c.position == progress.chapterPosition,
+        );
+        if (start < 0) start = 0;
+      } catch (_) {}
+      if (!mounted) return;
+      _pages?.dispose();
+      setState(() {
+        _chapters = chapters;
+        _current = start;
+        _pages = PageController(initialPage: start);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = Helpers.errorText(e);
+        _loading = false;
+      });
+    }
+  }
+
+  Future<Chapter> _chapter(int position) => _cache.putIfAbsent(
+    position,
+    () => _service.chapter(widget.book.slug, position).catchError((Object e) {
+      _cache.remove(position);
+      throw e;
+    }),
+  );
+
+  void _onPageChanged(int index) {
+    setState(() => _current = index);
+    final total = _chapters.length;
+    final percent = total == 0 ? 0 : (((index + 1) / total) * 100).round();
+    // Progress is best effort; a failure must not interrupt reading.
+    _service
+        .saveProgress(widget.book.slug, _chapters[index].position, percent)
+        .catchError((Object _) {});
+  }
+
+  void _goTo(int page) => _pages?.animateToPage(
+    page,
+    duration: const Duration(milliseconds: 320),
+    curve: Curves.easeOutCubic,
+  );
 
   @override
   Widget build(BuildContext context) {
     final book = widget.book;
-
-    if (book == null || book.chapters.isEmpty) {
+    if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Reader')),
-        body: const Center(child: Text('Buku tidak ditemukan')),
+        appBar: AppBar(title: Text(book.title)),
+        body: const Center(child: CupertinoActivityIndicator(radius: 14)),
+      );
+    }
+    if (_error != null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(book.title)),
+        body: ErrorState(message: _error!, onRetry: _init),
+      );
+    }
+    if (_chapters.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(book.title)),
+        body: const EmptyState(
+          icon: CupertinoIcons.book,
+          title: 'Belum ada bab',
+          message: 'Versi digital buku ini belum tersedia.',
+        ),
       );
     }
 
+    final total = _chapters.length;
     return Scaffold(
+      backgroundColor: context.surface,
       appBar: AppBar(
-        title: Text(book.title),
-        actions: [
-          IconButton(
-            icon: const Icon(Iconsax.setting_2),
-            onPressed: () => _showReaderSettings(context),
+        backgroundColor: context.surface,
+        title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(2),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: (_current + 1) / total),
+            duration: const Duration(milliseconds: 300),
+            builder: (context, value, _) =>
+                LinearProgressIndicator(value: value, minHeight: 2),
           ),
-        ],
+        ),
       ),
-      body: Column(
-        children: [
-          // Progress Indicator
-          LinearProgressIndicator(
-            value: (currentPage + 1) / book.chapters.length,
-            backgroundColor: Colors.grey.shade200,
-          ),
-
-          // Chapter Content
-          Expanded(
-            child: PageView.builder(
-              controller: pageController,
-              itemCount: book.chapters.length,
-              onPageChanged: (index) {
-                setState(() => currentPage = index);
-              },
-              itemBuilder: (context, index) {
-                final chapter = book.chapters[index];
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        chapter.title,
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      Html(
-                        data: chapter.content,
-                        style: {
-                          "body": Style(
-                            fontSize: FontSize(16),
-                            lineHeight: LineHeight(1.8),
-                          ),
-                          "p": Style(margin: Margins.only(bottom: 16)),
-                          "h2": Style(
-                            fontSize: FontSize(24),
-                            fontWeight: FontWeight.bold,
-                            margin: Margins.only(bottom: 16),
-                          ),
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-
-          // Navigation Bar
-          Container(
-            padding: const EdgeInsets.all(16),
+      body: PageView.builder(
+        controller: _pages,
+        itemCount: total,
+        onPageChanged: _onPageChanged,
+        itemBuilder: (context, index) =>
+            _ChapterView(future: () => _chapter(_chapters[index].position)),
+      ),
+      bottomNavigationBar: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -4),
-                ),
-              ],
+              color: context.isDark
+                  ? const Color(0xBD1D1D1F)
+                  : const Color(0xC7F9F9F9),
+              border: Border(
+                top: BorderSide(color: context.separator, width: 0.5),
+              ),
             ),
             child: SafeArea(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Previous Button
-                  ElevatedButton.icon(
-                    onPressed: currentPage > 0
-                        ? () {
-                            pageController.previousPage(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                            );
-                          }
-                        : null,
-                    icon: const Icon(Iconsax.arrow_left_2),
-                    label: const Text('Sebelumnya'),
-                  ),
-
-                  // Page Info
-                  Text(
-                    '${currentPage + 1} / ${book.chapters.length}',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-
-                  // Next Button
-                  ElevatedButton.icon(
-                    onPressed: currentPage < book.chapters.length - 1
-                        ? () {
-                            pageController.nextPage(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                            );
-                          }
-                        : null,
-                    icon: const Icon(Iconsax.arrow_right_3),
-                    label: const Text('Selanjutnya'),
-                  ),
-                ],
+              top: false,
+              child: SizedBox(
+                height: 52,
+                child: Row(
+                  children: [
+                    _ToolbarButton(
+                      icon: CupertinoIcons.chevron_back,
+                      label: 'Sebelumnya',
+                      onPressed: _current > 0
+                          ? () => _goTo(_current - 1)
+                          : null,
+                    ),
+                    Expanded(
+                      child: Text(
+                        '${_current + 1} / $total',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: context.labelSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    _ToolbarButton(
+                      icon: CupertinoIcons.chevron_forward,
+                      label: 'Berikutnya',
+                      trailingIcon: true,
+                      onPressed: _current < total - 1
+                          ? () => _goTo(_current + 1)
+                          : null,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
+}
 
-  void _showReaderSettings(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Pengaturan Pembaca',
-              style: Theme.of(context).textTheme.headlineMedium,
+class _ChapterView extends StatefulWidget {
+  const _ChapterView({required this.future});
+
+  final Future<Chapter> Function() future;
+
+  @override
+  State<_ChapterView> createState() => _ChapterViewState();
+}
+
+class _ChapterViewState extends State<_ChapterView> {
+  late Future<Chapter> _future = widget.future();
+
+  void _retry() => setState(() => _future = widget.future());
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Chapter>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return ErrorState(
+            message: Helpers.errorText(snapshot.error!),
+            onRetry: _retry,
+          );
+        }
+        final chapter = snapshot.data;
+        if (chapter == null) {
+          return const Center(child: CupertinoActivityIndicator(radius: 14));
+        }
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: ListView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              children: [
+                Text(
+                  'BAB ${chapter.position}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                    color: context.tint,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  chapter.title,
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
+                const SizedBox(height: 16),
+                Html(
+                  data: chapter.body,
+                  style: {
+                    'body': Style(
+                      margin: Margins.zero,
+                      padding: HtmlPaddings.zero,
+                      fontSize: FontSize(18),
+                      lineHeight: const LineHeight(1.6),
+                      color: context.label,
+                    ),
+                    'p': Style(margin: Margins.only(bottom: 16)),
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            ListTile(
-              leading: const Icon(Iconsax.text),
-              title: const Text('Ukuran Teks'),
-              trailing: const Icon(Iconsax.arrow_right_3),
-              onTap: () {
-                Get.back();
-                Get.snackbar('Info', 'Fitur segera hadir');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Iconsax.colorfilter),
-              title: const Text('Tema Warna'),
-              trailing: const Icon(Iconsax.arrow_right_3),
-              onTap: () {
-                Get.back();
-                Get.snackbar('Info', 'Fitur segera hadir');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Iconsax.sun_1),
-              title: const Text('Kecerahan'),
-              trailing: const Icon(Iconsax.arrow_right_3),
-              onTap: () {
-                Get.back();
-                Get.snackbar('Info', 'Fitur segera hadir');
-              },
-            ),
-          ],
-        ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ToolbarButton extends StatelessWidget {
+  const _ToolbarButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.trailingIcon = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool trailingIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = onPressed == null ? context.labelTertiary : context.tint;
+    final iconWidget = Icon(icon, size: 20, color: color);
+    final text = Text(label, style: TextStyle(fontSize: 17, color: color));
+    return CupertinoButton(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      minimumSize: const Size(44, 44),
+      onPressed: onPressed,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: trailingIcon
+            ? [text, const SizedBox(width: 4), iconWidget]
+            : [iconWidget, const SizedBox(width: 4), text],
       ),
     );
   }
