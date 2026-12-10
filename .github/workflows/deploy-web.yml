@@ -26,7 +26,8 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      # Icon font subsetting fails on this project (IconTreeShakerException), so ship full icon fonts.
+      - run: flutter build web --release --no-tree-shake-icons --base-href "/${{ github.event.repository.name }}/"
       # SPA fallback so deep links and refreshes load the app.
       - run: cp build/web/index.html build/web/404.html
       - uses: actions/configure-pages@v6
