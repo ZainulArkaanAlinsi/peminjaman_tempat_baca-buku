@@ -26,9 +26,9 @@ services:
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_URL
-        sync: false
-      - key: DB_SEARCH_PATH
-        value: bsp
+        fromDatabase:
+          name: buku-siap-pinjam-db
+          property: connectionString
       - key: SESSION_DRIVER
         value: database
       - key: SESSION_SECURE_COOKIE
@@ -61,3 +61,12 @@ services:
         value: "false"
       - key: LIBRARY_CRON_TOKEN
         generateValue: true
+
+databases:
+  # Render free Postgres: wired in by Render, no password to copy.
+  # Free databases expire about 30 days after creation; move to a paid plan or another host before then.
+  - name: buku-siap-pinjam-db
+    plan: free
+    region: oregon
+    databaseName: buku_siap_pinjam
+    user: buku_siap_pinjam
