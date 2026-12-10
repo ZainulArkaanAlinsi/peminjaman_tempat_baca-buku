@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../models/book.dart';
 import '../controllers/book_controller.dart';
+import '../controllers/auth_controller.dart';
 
 class BookDetailPage extends StatelessWidget {
   final Book book;
@@ -15,6 +16,7 @@ class BookDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BookController bookController = Get.find<BookController>();
+    final AuthController authController = Get.find<AuthController>();
 
     return Scaffold(
       body: CustomScrollView(
@@ -54,12 +56,29 @@ class BookDetailPage extends StatelessWidget {
               ),
             ),
             actions: [
-              IconButton(
-                icon: const Icon(Iconsax.heart),
-                onPressed: () {
-                  Get.snackbar('Info', 'Fitur favorit segera hadir');
-                },
-              ),
+              Obx(() {
+                final isFavorite = authController.isBookFavorite(book.id);
+                return IconButton(
+                  icon: Icon(
+                    isFavorite ? Iconsax.heart5 : Iconsax.heart,
+                    color: isFavorite ? Colors.red : null,
+                  ),
+                  onPressed: () {
+                    if (authController.currentUser.value == null) {
+                      Get.snackbar(
+                        'Info',
+                        'Masuk dulu untuk menyimpan favorit',
+                      );
+                      return;
+                    }
+                    if (isFavorite) {
+                      authController.removeFromFavorites(book.id);
+                    } else {
+                      authController.addToFavorites(book.id);
+                    }
+                  },
+                );
+              }),
             ],
           ),
 
@@ -159,10 +178,11 @@ class BookDetailPage extends StatelessWidget {
             delegate: SliverChildBuilderDelegate((context, index) {
               final chapter = book.chapters[index];
               return ChapterItem(
-                chapter: chapter as dynamic,
+                chapter: chapter,
                 book: book,
                 isFirst: index == 0,
                 isLast: index == book.chapters.length - 1,
+                chapterIndex: index,
               );
             }, childCount: book.chapters.length),
           ),
@@ -178,7 +198,7 @@ class BookDetailPage extends StatelessWidget {
           color: Theme.of(context).scaffoldBackgroundColor,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),
@@ -188,7 +208,10 @@ class BookDetailPage extends StatelessWidget {
           text: 'Baca Sekarang',
           onPressed: () {
             if (bookController.canReadBook(book)) {
-              Get.toNamed(Routes.reader, arguments: book);
+              Get.toNamed(
+                Routes.reader,
+                arguments: {'book': book, 'chapterIndex': 0},
+              );
             } else {
               Get.snackbar(
                 'Akses Dibatasi',

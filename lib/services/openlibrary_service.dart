@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../models/book.dart';
 
 class OpenLibraryService {
   static const String baseUrl = 'https://openlibrary.org';
+  static const Duration _timeout = Duration(seconds: 12);
 
   // Subjects populer untuk mendapatkan banyak buku
   static const List<String> subjects = [
@@ -24,17 +26,17 @@ class OpenLibraryService {
     List<Book> allBooks = [];
 
     try {
-      // Load dari beberapa subject untuk dapat 100+ buku
-      for (var subject in subjects.take(5)) {
-        final books = await getBooksBySubject(subject, limit: 25);
+      // Load beberapa subject secara paralel untuk dapat 100+ buku
+      final results = await Future.wait(
+        subjects.take(5).map((s) => getBooksBySubject(s, limit: 25)),
+      );
+      for (final books in results) {
         allBooks.addAll(books);
-
-        if (allBooks.length >= 120) break;
       }
 
       return allBooks.take(120).toList();
     } catch (e) {
-      print('Error fetching all books: $e');
+      debugPrint('Error fetching all books: $e');
       return [];
     }
   }
@@ -43,7 +45,7 @@ class OpenLibraryService {
   Future<List<Book>> getBooksBySubject(String subject, {int limit = 20}) async {
     try {
       final url = Uri.parse('$baseUrl/subjects/$subject.json?limit=$limit');
-      final response = await http.get(url);
+      final response = await http.get(url).timeout(_timeout);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -54,7 +56,7 @@ class OpenLibraryService {
 
       return [];
     } catch (e) {
-      print('Error fetching books by subject: $e');
+      debugPrint('Error fetching books by subject: $e');
       return [];
     }
   }
@@ -62,8 +64,10 @@ class OpenLibraryService {
   // Search books
   Future<List<Book>> searchBooks(String query) async {
     try {
-      final url = Uri.parse('$baseUrl/search.json?q=$query&limit=40');
-      final response = await http.get(url);
+      final url = Uri.parse(
+        '$baseUrl/search.json',
+      ).replace(queryParameters: {'q': query, 'limit': '40'});
+      final response = await http.get(url).timeout(_timeout);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -74,7 +78,7 @@ class OpenLibraryService {
 
       return [];
     } catch (e) {
-      print('Error searching books: $e');
+      debugPrint('Error searching books: $e');
       return [];
     }
   }
@@ -89,7 +93,8 @@ class OpenLibraryService {
     return Book(
       id: work['key']?.toString().replaceAll('/works/', '') ?? '',
       title: work['title'] ?? 'No Title',
-      author: (work['authors'] as List?)?.map((a) => a['name']).join(', ') ??
+      author:
+          (work['authors'] as List?)?.map((a) => a['name']).join(', ') ??
           'Unknown Author',
       description: work['description'] is String
           ? work['description']
@@ -97,8 +102,8 @@ class OpenLibraryService {
       coverUrl: coverUrl,
       category: _capitalizeFirst(category),
       pages: work['number_of_pages_median']?.toInt() ?? 250,
-      rating: 4.0 + (work['key'].hashCode % 10) / 10, // Random 4.0-4.9
-      totalReaders: 1000 + (work['key'].hashCode % 5000),
+      rating: 4.0 + (work['key'].hashCode.abs() % 10) / 10, // Random 4.0-4.9
+      totalReaders: 1000 + (work['key'].hashCode.abs() % 5000),
       isPublic: true,
       chapters: _generateSampleChapters(work['title'] ?? 'Book'),
       publishedDate: _parseYear(work['first_publish_year']),
@@ -116,13 +121,14 @@ class OpenLibraryService {
       id: doc['key']?.toString().replaceAll('/works/', '') ?? '',
       title: doc['title'] ?? 'No Title',
       author: (doc['author_name'] as List?)?.join(', ') ?? 'Unknown Author',
-      description: (doc['first_sentence'] as List?)?.join(' ') ??
+      description:
+          (doc['first_sentence'] as List?)?.join(' ') ??
           'No description available',
       coverUrl: coverUrl,
       category: (doc['subject'] as List?)?.first ?? 'General',
       pages: doc['number_of_pages_median']?.toInt() ?? 250,
-      rating: 4.0 + (doc['key'].hashCode % 10) / 10,
-      totalReaders: 1000 + (doc['key'].hashCode % 5000),
+      rating: 4.0 + (doc['key'].hashCode.abs() % 10) / 10,
+      totalReaders: 1000 + (doc['key'].hashCode.abs() % 5000),
       isPublic: true,
       chapters: _generateSampleChapters(doc['title'] ?? 'Book'),
       publishedDate: _parseYear(doc['first_publish_year']),
@@ -136,7 +142,8 @@ class OpenLibraryService {
       return Chapter(
         id: 'chapter_${index + 1}',
         title: 'Chapter ${index + 1}: ${_getChapterTitle(index + 1)}',
-        content: '''
+        content:
+            '''
           <h2>Chapter ${index + 1}</h2>
           <p>This is a sample chapter from "$bookTitle".</p>
           <p>Open Library provides metadata and covers, but full text reading 
@@ -174,8 +181,8 @@ class OpenLibraryService {
     return text[0].toUpperCase() + text.substring(1);
   }
 
-  DateTime _parseYear(int? year) {
-    if (year == null) return DateTime.now();
+  DateTime _parseYear(dynamic year) {
+    if (year is! int) return DateTime.now();
     return DateTime(year);
   }
 
@@ -183,7 +190,7 @@ class OpenLibraryService {
   Future<Book?> getBookDetail(String bookKey) async {
     try {
       final url = Uri.parse('$baseUrl/works/$bookKey.json');
-      final response = await http.get(url);
+      final response = await http.get(url).timeout(_timeout);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -192,7 +199,7 @@ class OpenLibraryService {
 
       return null;
     } catch (e) {
-      print('Error fetching book detail: $e');
+      debugPrint('Error fetching book detail: $e');
       return null;
     }
   }

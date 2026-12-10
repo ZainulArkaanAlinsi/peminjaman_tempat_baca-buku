@@ -39,7 +39,8 @@ class Book {
       rating: (json['rating'] ?? 0).toDouble(),
       totalReaders: json['totalReaders'] ?? 0,
       isPublic: json['isPublic'] ?? true,
-      chapters: (json['chapters'] as List?)
+      chapters:
+          (json['chapters'] as List?)
               ?.map((c) => Chapter.fromJson(c))
               .toList() ??
           [],

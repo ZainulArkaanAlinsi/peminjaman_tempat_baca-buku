@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../models/book.dart';
@@ -26,7 +27,7 @@ class GoogleBooksService {
 
       return [];
     } catch (e) {
-      print('Error fetching books: $e');
+      debugPrint('Error fetching books: $e');
       return [];
     }
   }
@@ -41,7 +42,8 @@ class GoogleBooksService {
       title: volumeInfo['title'] ?? 'No Title',
       author: (volumeInfo['authors'] as List?)?.join(', ') ?? 'Unknown Author',
       description: volumeInfo['description'] ?? 'No description available',
-      coverUrl: imageLinks['thumbnail']?.replaceAll('http:', 'https:') ??
+      coverUrl:
+          imageLinks['thumbnail']?.replaceAll('http:', 'https:') ??
           'https://via.placeholder.com/400x600?text=No+Cover',
       category: (volumeInfo['categories'] as List?)?.first ?? 'General',
       pages: volumeInfo['pageCount'] ?? 0,
@@ -63,7 +65,8 @@ class GoogleBooksService {
       return Chapter(
         id: 'chapter_${index + 1}',
         title: 'Chapter ${index + 1}',
-        content: '''
+        content:
+            '''
           <h2>Chapter ${index + 1}</h2>
           <p>$preview</p>
           <p>Untuk membaca buku lengkap, silakan kunjungi Google Books atau toko buku online.</p>
@@ -86,8 +89,8 @@ class GoogleBooksService {
   Future<List<Book>> searchBooks(String query) async {
     try {
       final url = Uri.parse(
-        '${AppConstants.googleBooksUrl}/volumes?q=$query&maxResults=40',
-      );
+        '${AppConstants.googleBooksUrl}/volumes',
+      ).replace(queryParameters: {'q': query, 'maxResults': '40'});
 
       final response = await http.get(url);
 
@@ -100,7 +103,7 @@ class GoogleBooksService {
 
       return [];
     } catch (e) {
-      print('Error searching books: $e');
+      debugPrint('Error searching books: $e');
       return [];
     }
   }
@@ -118,7 +121,7 @@ class GoogleBooksService {
 
       return null;
     } catch (e) {
-      print('Error fetching book detail: $e');
+      debugPrint('Error fetching book detail: $e');
       return null;
     }
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../models/book.dart';
 import '../services/openlibrary_service.dart';
@@ -25,12 +26,12 @@ class BookController extends GetxController {
     try {
       // Coba load dari Open Library
       final books = await _openLibraryService.getAllBooks().timeout(
-        const Duration(seconds: 5),
+        const Duration(seconds: 15),
       );
 
       if (books.isNotEmpty) {
-        allBooks.value = books;
-        filteredBooks.value = books;
+        allBooks.assignAll(books);
+        _applyFilters();
         Get.snackbar(
           'Sukses',
           'Berhasil memuat ${books.length} buku dari Open Library',
@@ -41,7 +42,7 @@ class BookController extends GetxController {
         _loadDummyBooks();
       }
     } catch (e) {
-      print('Error loading books: $e');
+      debugPrint('Error loading books: $e');
       _loadDummyBooks();
     } finally {
       isLoading.value = false;
@@ -50,8 +51,8 @@ class BookController extends GetxController {
 
   // Load dummy books
   void _loadDummyBooks() {
-    allBooks.value = generateDummyBooks();
-    filteredBooks.value = allBooks;
+    allBooks.assignAll(generateDummyBooks());
+    _applyFilters();
     Get.snackbar(
       'Mode Offline',
       'Menampilkan ${allBooks.length} buku dari koleksi lokal',
@@ -60,37 +61,46 @@ class BookController extends GetxController {
     );
   }
 
+  // Kategori yang tersedia (selalu dari semua buku, bukan hasil filter)
+  List<String> get categories {
+    final unique = allBooks.map((b) => b.category).toSet().toList()..sort();
+    return ['Semua', ...unique];
+  }
+
   // Filter by category
   void filterByCategory(String category) {
     selectedCategory.value = category;
-
-    if (category == 'Semua') {
-      filteredBooks.value = allBooks;
-    } else {
-      filteredBooks.value = allBooks
-          .where(
-            (book) => book.category.toLowerCase() == category.toLowerCase(),
-          )
-          .toList();
-    }
+    _applyFilters();
   }
 
   // Search books
   void searchBooks(String query) {
-    searchQuery.value = query;
+    searchQuery.value = query.trim();
+    _applyFilters();
+  }
 
-    if (query.isEmpty) {
-      filteredBooks.value = allBooks;
-      return;
-    }
+  // Reset kategori dan pencarian
+  void resetFilters() {
+    selectedCategory.value = 'Semua';
+    searchQuery.value = '';
+    _applyFilters();
+  }
 
-    filteredBooks.value = allBooks.where((book) {
-      final titleMatch = book.title.toLowerCase().contains(query.toLowerCase());
-      final authorMatch = book.author.toLowerCase().contains(
-        query.toLowerCase(),
-      );
-      return titleMatch || authorMatch;
-    }).toList();
+  // Gabungkan filter kategori + pencarian
+  void _applyFilters() {
+    final category = selectedCategory.value.toLowerCase();
+    final query = searchQuery.value.toLowerCase();
+
+    filteredBooks.assignAll(
+      allBooks.where((book) {
+        final categoryMatch =
+            category == 'semua' || book.category.toLowerCase() == category;
+        if (!categoryMatch) return false;
+        if (query.isEmpty) return true;
+        return book.title.toLowerCase().contains(query) ||
+            book.author.toLowerCase().contains(query);
+      }),
+    );
   }
 
   // Select book

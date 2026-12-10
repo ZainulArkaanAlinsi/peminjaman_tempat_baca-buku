@@ -187,7 +187,7 @@ class RegisterPage extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   TextButton(
-                    onPressed: () => Get.toNamed(Routes.login),
+                    onPressed: () => Get.offNamed(Routes.login),
                     child: const Text('Masuk'),
                   ),
                 ],
