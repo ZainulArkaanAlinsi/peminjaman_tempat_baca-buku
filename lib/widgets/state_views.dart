@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import 'app_ui.dart';
 
-/// Centered icon + title + message with an optional pill action.
+/// Centered icon, serif title, message and an optional action.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -24,7 +24,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -34,38 +34,32 @@ class EmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: SizedBox(
-                width: 88,
-                height: 88,
-                child: Icon(icon, size: 40, color: context.tint),
+                width: 80,
+                height: 80,
+                child: Icon(icon, size: 34, color: context.tint),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: AppText.title2(color: context.label),
             ),
             if (message != null) ...[
               const SizedBox(height: 6),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.4,
-                  color: context.labelSecondary,
-                ),
+                style: AppText.body(color: context.labelSecondary),
               ),
             ],
             if (actionLabel != null) ...[
               const SizedBox(height: 20),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                ),
+              AppButton(
+                label: actionLabel!,
                 onPressed: onAction,
-                child: Text(actionLabel!),
+                expand: false,
+                compact: true,
               ),
             ],
           ],
@@ -92,48 +86,89 @@ class ErrorState extends StatelessWidget {
   );
 }
 
-/// Translucent large-title bar used by every tab root. The title collapses
-/// into the inline bar on scroll.
-Widget largeNavBar(
-  BuildContext context,
-  String title, {
-  Widget? trailing,
-  Widget? leading,
-}) => CupertinoSliverNavigationBar(
-  largeTitle: Text(title),
-  leading: leading,
-  backgroundColor: context.isDark
-      ? const Color(0xBD1D1D1F)
-      : const Color(0xC7F9F9F9),
-  border: Border(bottom: BorderSide(color: context.separator, width: 0.5)),
-  trailing: trailing,
-);
+/// Placeholder list rows (cover + text lines) for loading screens.
+class ListSkeleton extends StatelessWidget {
+  const ListSkeleton({super.key, this.rows = 4});
 
-/// Small red unread badge.
-class CountBadge extends StatelessWidget {
-  const CountBadge({super.key, required this.count});
-
-  final int count;
+  final int rows;
 
   @override
   Widget build(BuildContext context) {
-    if (count <= 0) return const SizedBox.shrink();
-    return Container(
-      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      decoration: BoxDecoration(
-        color: AppColors.danger,
-        borderRadius: BorderRadius.circular(9),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.margin),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SkeletonBox(
+                    width: 64,
+                    height: 96,
+                    radius: AppRadius.cover,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        SkeletonBox(height: 16),
+                        SizedBox(height: 8),
+                        SkeletonBox(width: 120, height: 12),
+                        SizedBox(height: 14),
+                        SkeletonBox(width: 80, height: 20, radius: 10),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
-      alignment: Alignment.center,
-      child: Text(
-        count > 99 ? '99+' : '$count',
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
+    );
+  }
+}
+
+/// Placeholder two-column grid for the catalogue and home shelves.
+class GridSkeleton extends StatelessWidget {
+  const GridSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        const gap = 16.0;
+        final w = (c.maxWidth - AppSpace.margin * 2 - gap) / 2;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.margin),
+          child: Wrap(
+            spacing: gap,
+            runSpacing: 24,
+            children: [
+              for (var i = 0; i < 4; i++)
+                SizedBox(
+                  width: w,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SkeletonBox(
+                        width: w,
+                        height: w * 1.5,
+                        radius: AppRadius.cover,
+                      ),
+                      const SizedBox(height: 10),
+                      const SkeletonBox(height: 14),
+                      const SizedBox(height: 6),
+                      const SkeletonBox(width: 80, height: 12),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

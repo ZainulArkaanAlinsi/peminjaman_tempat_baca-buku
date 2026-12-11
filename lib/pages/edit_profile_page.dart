@@ -1,9 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
 import '../utils/helpers.dart';
+import '../app/theme.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/ios_widgets.dart';
 
 class EditProfilePage extends StatelessWidget {
@@ -39,48 +40,42 @@ class EditProfilePage extends StatelessWidget {
       appBar: AppBar(title: const Text('Edit profil')),
       body: ListView(
         physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.only(
-          top: 12,
-          bottom: 24 + MediaQuery.paddingOf(context).bottom,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(
+          AppSpace.margin,
+          8,
+          AppSpace.margin,
+          24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
-          InsetGroup(
-            children: [
-              GroupTextField(
-                controller: name,
-                placeholder: 'Nama lengkap',
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.name],
-              ),
-              GroupTextField(
-                controller: email,
-                placeholder: 'Email',
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.email],
-              ),
-              GroupTextField(
-                controller: phone,
-                placeholder: 'Nomor telepon (opsional)',
-                keyboardType: TextInputType.phone,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _save(),
-              ),
-            ],
+          AppTextField(
+            controller: name,
+            label: 'Nama lengkap',
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.name],
           ),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Obx(
-              () => SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: auth.isLoading.value ? null : _save,
-                  child: auth.isLoading.value
-                      ? const CupertinoActivityIndicator()
-                      : const Text('Simpan'),
-                ),
-              ),
+          const SizedBox(height: AppSpace.lg),
+          AppTextField(
+            controller: email,
+            label: 'Email',
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
+          ),
+          const SizedBox(height: AppSpace.lg),
+          AppTextField(
+            controller: phone,
+            label: 'Nomor telepon (opsional)',
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _save(),
+          ),
+          const SizedBox(height: AppSpace.x2),
+          Obx(
+            () => AppButton(
+              label: 'Simpan',
+              loading: auth.isLoading.value,
+              onPressed: _save,
             ),
           ),
         ],

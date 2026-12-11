@@ -1,7 +1,6 @@
 import 'package:buku_siap_pinjam/controllers/loans_controller.dart';
 import 'package:buku_siap_pinjam/models/loan.dart';
 import 'package:buku_siap_pinjam/pages/loans_page.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -99,7 +98,9 @@ void main() {
     expect(find.text('Batalkan peminjaman?'), findsOneWidget);
     expect(service.cancelled, isEmpty);
 
-    await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Batalkan'));
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Batalkan')),
+    );
     await tester.pumpAndSettle();
 
     expect(service.cancelled, [1]);

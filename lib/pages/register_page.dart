@@ -1,10 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
-import '../widgets/brand.dart';
+import '../widgets/app_ui.dart';
+import 'login_page.dart' show AuthHeader;
 import '../widgets/ios_widgets.dart';
 
 class RegisterPage extends StatelessWidget {
@@ -32,128 +32,112 @@ class RegisterPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Buat akun')),
       body: AutofillGroup(
         child: ListView(
           physics: const BouncingScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.only(
-            top: 12,
             bottom: 24 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
-            const Center(child: BrandMark(size: 56)),
-            const SizedBox(height: 16),
+            const AuthHeader(
+              title: 'Buat akun',
+              subtitle: 'Isi data diri untuk mulai meminjam dan membaca buku.',
+            ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                'Isi data diri untuk mulai meminjam dan membaca buku.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: context.labelSecondary),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.margin,
+                AppSpace.x2,
+                AppSpace.margin,
+                0,
               ),
-            ),
-            const SizedBox(height: 24),
-            InsetGroup(
-              header: 'Profil',
-              children: [
-                GroupTextField(
-                  controller: nameController,
-                  placeholder: 'Nama lengkap',
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.name],
-                ),
-                GroupTextField(
-                  controller: emailController,
-                  placeholder: 'Email',
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                ),
-              ],
-            ),
-            const SizedBox(height: 28),
-            Obx(
-              () => InsetGroup(
-                header: 'Kata sandi',
-                footer: 'Minimal 8 karakter.',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GroupTextField(
-                    controller: passwordController,
-                    placeholder: 'Kata sandi',
-                    obscure: obscurePassword.value,
-                    onToggleObscure: obscurePassword.toggle,
+                  AppTextField(
+                    controller: nameController,
+                    label: 'Nama lengkap',
                     textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.newPassword],
+                    autofillHints: const [AutofillHints.name],
                   ),
-                  GroupTextField(
-                    controller: confirmPasswordController,
-                    placeholder: 'Ulangi kata sandi',
-                    obscure: obscureConfirmPassword.value,
-                    onToggleObscure: obscureConfirmPassword.toggle,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(),
+                  const SizedBox(height: AppSpace.lg),
+                  AppTextField(
+                    controller: emailController,
+                    label: 'Email',
+                    hint: 'nama@email.com',
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.email],
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  Obx(
+                    () => AppTextField(
+                      controller: passwordController,
+                      label: 'Kata sandi',
+                      hint: 'Minimal 8 karakter',
+                      obscure: obscurePassword.value,
+                      onToggleObscure: obscurePassword.toggle,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.newPassword],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  Obx(
+                    () => AppTextField(
+                      controller: confirmPasswordController,
+                      label: 'Ulangi kata sandi',
+                      obscure: obscureConfirmPassword.value,
+                      onToggleObscure: obscureConfirmPassword.toggle,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Dengan mendaftar, kamu menyetujui ',
+                        ),
+                        TextSpan(
+                          text: 'Syarat & Ketentuan',
+                          style: TextStyle(color: context.tint),
+                        ),
+                        const TextSpan(text: ' dan '),
+                        TextSpan(
+                          text: 'Kebijakan Privasi',
+                          style: TextStyle(color: context.tint),
+                        ),
+                        const TextSpan(text: '.'),
+                      ],
+                    ),
+                    style: AppText.caption(color: context.labelSecondary),
+                  ),
+                  const SizedBox(height: AppSpace.x2),
+                  Obx(
+                    () => AppButton(
+                      label: 'Daftar',
+                      loading: authController.isLoading.value,
+                      onPressed: _submit,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Sudah punya akun?',
+                        style: AppText.callout(color: context.labelSecondary),
+                      ),
+                      TextButton(
+                        onPressed: () => Get.offNamed(Routes.login),
+                        child: const Text('Masuk'),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    const TextSpan(text: 'Dengan mendaftar, kamu menyetujui '),
-                    TextSpan(
-                      text: 'Syarat & Ketentuan',
-                      style: TextStyle(color: context.tint),
-                    ),
-                    const TextSpan(text: ' dan '),
-                    TextSpan(
-                      text: 'Kebijakan Privasi',
-                      style: TextStyle(color: context.tint),
-                    ),
-                    const TextSpan(text: '.'),
-                  ],
-                ),
-                style: TextStyle(fontSize: 13, color: context.labelSecondary),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Obx(
-                () => SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: authController.isLoading.value ? null : _submit,
-                    child: authController.isLoading.value
-                        ? const CupertinoActivityIndicator()
-                        : const Text('Daftar'),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Sudah punya akun?',
-                  style: TextStyle(fontSize: 15, color: context.labelSecondary),
-                ),
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  minimumSize: const Size(44, 44),
-                  onPressed: () => Get.offNamed(Routes.login),
-                  child: Text(
-                    'Masuk',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: context.tint,
-                    ),
-                  ),
-                ),
-              ],
             ),
           ],
         ),

@@ -17,6 +17,7 @@ class BookController extends GetxController {
   // Home
   final RxList<Book> featured = <Book>[].obs;
   final RxList<Book> popular = <Book>[].obs;
+  final RxList<Book> latest = <Book>[].obs;
   final RxList<Category> categories = <Category>[].obs;
   final RxBool homeLoading = false.obs;
   final RxString homeError = ''.obs;
@@ -27,6 +28,9 @@ class BookController extends GetxController {
   final RxBool isLoadingMore = false.obs;
   final RxString error = ''.obs;
   final RxString query = ''.obs;
+
+  /// Total matches reported by the API for the current filters.
+  final RxnInt total = RxnInt();
 
   /// Category slug; empty means all.
   final RxString category = ''.obs;
@@ -53,6 +57,11 @@ class BookController extends GetxController {
       featured.assignAll(results[0] as List<Book>);
       popular.assignAll(results[1] as List<Book>);
       categories.assignAll(results[2] as List<Category>);
+      // The newest shelf is optional: a failure here must not hide the rest.
+      try {
+        final page = await _service.list(sort: 'newest', perPage: 12);
+        latest.assignAll(page.items);
+      } catch (_) {}
       homeError.value = '';
     } catch (e) {
       homeError.value = Helpers.errorText(e);
@@ -69,6 +78,7 @@ class BookController extends GetxController {
       final page = await _fetch(1);
       if (gen != _generation) return;
       books.assignAll(page.items);
+      total.value = page.total;
       _page = 1;
       _hasMore = page.hasMore;
       error.value = '';
@@ -153,6 +163,7 @@ class BookController extends GetxController {
   void reset() {
     featured.clear();
     popular.clear();
+    latest.clear();
     books.clear();
     _hasMore = false;
     _generation++;

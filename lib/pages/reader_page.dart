@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature, ImageFilter;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
@@ -10,6 +8,8 @@ import '../models/book.dart';
 import '../models/chapter.dart';
 import '../services/reading_service.dart';
 import '../utils/helpers.dart';
+import '../widgets/app_ui.dart';
+import '../widgets/filter_pill.dart';
 import '../widgets/state_views.dart';
 
 /// Reads a digital book chapter by chapter, saving and resuming progress.
@@ -33,6 +33,13 @@ class _ReaderPageState extends State<ReaderPage> {
   bool _loading = true;
   String? _error;
   int _current = 0;
+  double _fontSize = 18;
+  static const _fontSizes = <(String, double)>[
+    ('Kecil', 16),
+    ('Sedang', 18),
+    ('Besar', 21),
+    ('Sangat besar', 24),
+  ];
 
   @override
   void initState() {
@@ -131,17 +138,39 @@ class _ReaderPageState extends State<ReaderPage> {
 
     final total = _chapters.length;
     return Scaffold(
-      backgroundColor: context.surface,
+      backgroundColor: context.groupedBg,
       appBar: AppBar(
-        backgroundColor: context.surface,
+        backgroundColor: context.groupedBg,
+        centerTitle: false,
+        titleSpacing: 0,
         title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            tooltip: 'Daftar bab',
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: const Icon(CupertinoIcons.list_bullet),
+            onPressed: _openChapters,
+          ),
+          IconButton(
+            tooltip: 'Ukuran teks',
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: const Icon(CupertinoIcons.textformat_size),
+            onPressed: _openTextSize,
+          ),
+          const SizedBox(width: 4),
+        ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(2),
+          preferredSize: const Size.fromHeight(3),
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: (_current + 1) / total),
-            duration: const Duration(milliseconds: 300),
-            builder: (context, value, _) =>
-                LinearProgressIndicator(value: value, minHeight: 2),
+            duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                ? Duration.zero
+                : const Duration(milliseconds: 300),
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 3,
+              backgroundColor: context.tintContainer,
+            ),
           ),
         ),
       ),
@@ -149,68 +178,200 @@ class _ReaderPageState extends State<ReaderPage> {
         controller: _pages,
         itemCount: total,
         onPageChanged: _onPageChanged,
-        itemBuilder: (context, index) =>
-            _ChapterView(future: () => _chapter(_chapters[index].position)),
+        itemBuilder: (context, index) => _ChapterView(
+          fontSize: _fontSize,
+          future: () => _chapter(_chapters[index].position),
+        ),
       ),
-      bottomNavigationBar: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.isDark
-                  ? const Color(0xBD1D1D1F)
-                  : const Color(0xC7F9F9F9),
-              border: Border(
-                top: BorderSide(color: context.separator, width: 0.5),
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: 52,
-                child: Row(
-                  children: [
-                    _ToolbarButton(
-                      icon: CupertinoIcons.chevron_back,
-                      label: 'Sebelumnya',
-                      onPressed: _current > 0
-                          ? () => _goTo(_current - 1)
-                          : null,
-                    ),
-                    Expanded(
-                      child: Text(
-                        '${_current + 1} / $total',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: context.labelSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.surface,
+          border: Border(top: BorderSide(color: context.separator)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _ToolbarButton(
+                        icon: CupertinoIcons.chevron_back,
+                        label: 'Sebelumnya',
+                        onPressed: _current > 0
+                            ? () => _goTo(_current - 1)
+                            : null,
                       ),
                     ),
-                    _ToolbarButton(
-                      icon: CupertinoIcons.chevron_forward,
-                      label: 'Berikutnya',
-                      trailingIcon: true,
-                      onPressed: _current < total - 1
-                          ? () => _goTo(_current + 1)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Text(
+                  '${_current + 1} / $total',
+                  textAlign: TextAlign.center,
+                  style: AppText.callout(
+                    color: context.labelSecondary,
+                  ).copyWith(fontFeatures: kTabular),
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _ToolbarButton(
+                        icon: CupertinoIcons.chevron_forward,
+                        label: 'Berikutnya',
+                        trailingIcon: true,
+                        onPressed: _current < total - 1
+                            ? () => _goTo(_current + 1)
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+
+  Future<void> _openChapters() async {
+    final picked = await showAppSheet<int>(
+      context,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.margin,
+                  4,
+                  AppSpace.margin,
+                  8,
+                ),
+                child: Text(
+                  'Daftar bab',
+                  style: AppText.title2(color: ctx.label),
+                ),
+              ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _chapters.length,
+                  itemBuilder: (_, i) {
+                    final c = _chapters[i];
+                    final current = i == _current;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(ctx).pop(i),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 52),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.margin,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 32,
+                                child: Text(
+                                  '${c.position}',
+                                  style: AppText.callout(
+                                    color: ctx.labelSecondary,
+                                  ).copyWith(fontFeatures: kTabular),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  c.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.body(color: ctx.label)
+                                      .copyWith(
+                                        fontWeight: current
+                                            ? FontWeight.w700
+                                            : FontWeight.w400,
+                                      ),
+                                ),
+                              ),
+                              if (current)
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 20,
+                                  color: ctx.tint,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && picked != _current) _goTo(picked);
+  }
+
+  Future<void> _openTextSize() => showAppSheet<void>(
+    context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setSheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.margin,
+            4,
+            AppSpace.margin,
+            AppSpace.x2,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Ukuran teks', style: AppText.title2(color: ctx.label)),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in _fontSizes)
+                    FilterPill(
+                      label: s.$1,
+                      selected: _fontSize == s.$2,
+                      onTap: () {
+                        setState(() => _fontSize = s.$2);
+                        setSheet(() {});
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _ChapterView extends StatefulWidget {
-  const _ChapterView({required this.future});
+  const _ChapterView({required this.future, required this.fontSize});
 
   final Future<Chapter> Function() future;
+  final double fontSize;
 
   @override
   State<_ChapterView> createState() => _ChapterViewState();
@@ -241,34 +402,30 @@ class _ChapterViewState extends State<_ChapterView> {
             constraints: const BoxConstraints(maxWidth: 680),
             child: ListView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
               children: [
                 Text(
                   'BAB ${chapter.position}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
-                    color: context.tint,
-                  ),
+                  style: AppText.overline(color: context.tint),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   chapter.title,
-                  style: Theme.of(context).textTheme.displaySmall,
+                  style: AppText.title1(color: context.label),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 Html(
                   data: chapter.body,
                   style: {
                     'body': Style(
                       margin: Margins.zero,
                       padding: HtmlPaddings.zero,
-                      fontSize: FontSize(18),
-                      lineHeight: const LineHeight(1.6),
+                      fontFamily: kSans,
+                      fontSize: FontSize(widget.fontSize),
+                      lineHeight: const LineHeight(1.65),
                       color: context.label,
                     ),
-                    'p': Style(margin: Margins.only(bottom: 16)),
+                    'p': Style(margin: Margins.only(bottom: 18)),
                   },
                 ),
               ],
@@ -296,17 +453,22 @@ class _ToolbarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = onPressed == null ? context.labelTertiary : context.tint;
-    final iconWidget = Icon(icon, size: 20, color: color);
-    final text = Text(label, style: TextStyle(fontSize: 17, color: color));
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      minimumSize: const Size(44, 44),
-      onPressed: onPressed,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: trailingIcon
-            ? [text, const SizedBox(width: 4), iconWidget]
-            : [iconWidget, const SizedBox(width: 4), text],
+    final iconWidget = Icon(icon, size: 18, color: color);
+    final text = Text(label, style: AppText.label(color: color));
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: trailingIcon
+                ? [text, const SizedBox(width: 4), iconWidget]
+                : [iconWidget, const SizedBox(width: 4), text],
+          ),
+        ),
       ),
     );
   }

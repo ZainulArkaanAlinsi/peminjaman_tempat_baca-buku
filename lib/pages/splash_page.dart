@@ -1,10 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
 import '../services/api_client.dart' show networkErrorMessage;
+import '../widgets/app_ui.dart';
 import '../widgets/brand.dart';
 
 class SplashPage extends StatefulWidget {
@@ -59,51 +59,59 @@ class _SplashPageState extends State<SplashPage>
     }
     final curve = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
+      curve: const Cubic(0.2, 0.8, 0.2, 1),
     );
+    const ivory = Color(0xFFF6F4ED);
     return Scaffold(
-      backgroundColor: context.groupedBg,
+      backgroundColor: AppColors.primary,
       body: Center(
         child: FadeTransition(
           opacity: curve,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.92, end: 1).animate(curve),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const BrandMark(size: 100),
-                const SizedBox(height: 20),
-                Text(
-                  'Buku Siap Pinjam',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Baca kapan saja, di mana saja.',
-                  style: TextStyle(fontSize: 15, color: context.labelSecondary),
-                ),
-                const SizedBox(height: 40),
-                if (_offline) ...[
+            scale: Tween<double>(begin: 0.96, end: 1).animate(curve),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const BrandMark(size: 88, inverse: true),
+                  const SizedBox(height: 24),
                   Text(
-                    networkErrorMessage,
+                    'Buku Siap Pinjam',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: context.labelSecondary,
-                    ),
+                    style: AppText.display(color: ivory),
                   ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                    ),
-                    onPressed: _navigateNext,
-                    child: const Text('Coba lagi'),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Baca kapan saja, di mana saja.',
+                    textAlign: TextAlign.center,
+                    style: AppText.body(color: ivory.withValues(alpha: 0.8)),
                   ),
-                ] else
-                  const CupertinoActivityIndicator(),
-              ],
+                  const SizedBox(height: 40),
+                  if (_offline) ...[
+                    Text(
+                      networkErrorMessage,
+                      textAlign: TextAlign.center,
+                      style: AppText.body(color: ivory.withValues(alpha: 0.8)),
+                    ),
+                    const SizedBox(height: 16),
+                    AppButton(
+                      label: 'Coba lagi',
+                      style: AppButtonStyle.inverse,
+                      expand: false,
+                      onPressed: _navigateNext,
+                    ),
+                  ] else
+                    const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: ivory,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

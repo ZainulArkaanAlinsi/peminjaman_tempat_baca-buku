@@ -2,9 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+
 import '../app/theme.dart';
 
-/// Tactile press state: scales to 0.97 and dims slightly, like iOS cells.
+/// Tactile press state: scales to 0.98 and dims slightly. With reduced motion
+/// the transform is skipped and only the opacity changes.
 class PressableScale extends StatefulWidget {
   const PressableScale({
     super.key,
@@ -31,22 +33,28 @@ class _PressableScaleState extends State<PressableScale> {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final enabled = widget.onTap != null;
     return Semantics(
       button: true,
+      enabled: enabled,
       label: widget.semanticLabel,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _set(true),
-        onTapUp: (_) => _set(false),
-        onTapCancel: () => _set(false),
+        onTapDown: enabled ? (_) => _set(true) : null,
+        onTapUp: enabled ? (_) => _set(false) : null,
+        onTapCancel: enabled ? () => _set(false) : null,
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: _pressed && !reduceMotion ? 0.97 : 1,
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOutCubic,
+          scale: _pressed && !reduceMotion ? 0.98 : 1,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          curve: const Cubic(0.2, 0.8, 0.2, 1),
           child: AnimatedOpacity(
-            opacity: _pressed ? 0.85 : 1,
-            duration: const Duration(milliseconds: 160),
+            opacity: _pressed ? 0.88 : 1,
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 150),
             child: widget.child,
           ),
         ),
@@ -55,8 +63,8 @@ class _PressableScaleState extends State<PressableScale> {
   }
 }
 
-/// Inset grouped section (Settings style): white rounded block on the grouped
-/// background, rows split by hairlines that start after the leading icon.
+/// Grouped section: overline header, white rounded block with a soft shadow,
+/// rows split by hairlines that start after the leading icon.
 class InsetGroup extends StatelessWidget {
   const InsetGroup({
     super.key,
@@ -64,7 +72,7 @@ class InsetGroup extends StatelessWidget {
     this.header,
     this.footer,
     this.dividerIndent = 16,
-    this.margin = const EdgeInsets.symmetric(horizontal: 16),
+    this.margin = const EdgeInsets.symmetric(horizontal: AppSpace.margin),
   });
 
   final List<Widget> children;
@@ -82,7 +90,7 @@ class InsetGroup extends StatelessWidget {
         rows.add(
           Padding(
             padding: EdgeInsetsDirectional.only(start: dividerIndent),
-            child: Container(height: 0.5, color: context.separator),
+            child: Container(height: 1, color: context.separator),
           ),
         );
       }
@@ -95,33 +103,38 @@ class InsetGroup extends StatelessWidget {
         children: [
           if (header != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              child: Text(
-                header!.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 13,
-                  color: context.labelSecondary,
-                  letterSpacing: -0.08,
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  header!.toUpperCase(),
+                  style: AppText.overline(color: context.labelSecondary),
                 ),
               ),
             ),
-          ClipRSuperellipse(
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              width: double.infinity,
+          DecoratedBox(
+            decoration: ShapeDecoration(
               color: context.surface,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: rows,
+              shape: squircle(AppRadius.lg),
+              shadows: context.cardShadow,
+            ),
+            child: ClipRSuperellipse(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: rows,
+                ),
               ),
             ),
           ),
           if (footer != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
               child: Text(
                 footer!,
-                style: TextStyle(fontSize: 13, color: context.labelSecondary),
+                style: AppText.caption(color: context.labelSecondary),
               ),
             ),
         ],
@@ -130,7 +143,7 @@ class InsetGroup extends StatelessWidget {
   }
 }
 
-/// One row inside an [InsetGroup]. Minimum height 44 (HIG touch target).
+/// One row inside an [InsetGroup]. Minimum height 48 (touch target).
 class GroupRow extends StatelessWidget {
   const GroupRow({
     super.key,
@@ -159,7 +172,7 @@ class GroupRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
@@ -174,8 +187,10 @@ class GroupRow extends StatelessWidget {
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 17,
+                        style: sansStyle(
+                          15,
+                          weight: FontWeight.w500,
+                          height: 20 / 15,
                           color: destructive
                               ? context.destructive
                               : context.label,
@@ -187,10 +202,7 @@ class GroupRow extends StatelessWidget {
                           subtitle!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.labelSecondary,
-                          ),
+                          style: AppText.caption(color: context.labelSecondary),
                         ),
                       ],
                     ],
@@ -201,7 +213,7 @@ class GroupRow extends StatelessWidget {
                   const SizedBox(width: 6),
                   Icon(
                     CupertinoIcons.chevron_forward,
-                    size: 16,
+                    size: 15,
                     color: context.labelTertiary,
                   ),
                 ],
@@ -214,13 +226,14 @@ class GroupRow extends StatelessWidget {
   }
 }
 
-/// Coloured squircle icon used as the leading element of a [GroupRow].
+/// Tinted rounded icon tile used as the leading element of a [GroupRow] and
+/// for quick actions. The tile takes a 12% wash of [color].
 class SquircleIcon extends StatelessWidget {
   const SquircleIcon({
     super.key,
     required this.icon,
     required this.color,
-    this.size = 29,
+    this.size = 34,
   });
 
   final IconData icon;
@@ -230,47 +243,20 @@ class SquircleIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: ShapeDecoration(color: color, shape: squircle(size * 0.24)),
+      decoration: ShapeDecoration(
+        color: color.withValues(alpha: 0.13),
+        shape: squircle(size * 0.3),
+      ),
       child: SizedBox(
         width: size,
         height: size,
-        child: Icon(icon, size: size * 0.62, color: Colors.white),
+        child: Icon(icon, size: size * 0.56, color: color),
       ),
     );
   }
 }
 
-/// iOS-style alert with a cancel action and one main action.
-Future<bool> showIosConfirm({
-  required String title,
-  required String message,
-  required String confirmLabel,
-  String cancelLabel = 'Batal',
-  bool destructive = false,
-}) async {
-  final result = await showCupertinoDialog<bool>(
-    context: Get.context!,
-    builder: (context) => CupertinoAlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        CupertinoDialogAction(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
-        ),
-        CupertinoDialogAction(
-          isDestructiveAction: destructive,
-          isDefaultAction: !destructive,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(confirmLabel),
-        ),
-      ],
-    ),
-  );
-  return result ?? false;
-}
-
-/// Short floating notice at the top, styled like an iOS banner.
+/// Short floating notice at the top.
 class AppToast {
   AppToast._();
 
@@ -285,14 +271,14 @@ class AppToast {
       message,
       titleText: title == null ? const SizedBox.shrink() : null,
       snackPosition: SnackPosition.TOP,
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      borderRadius: 14,
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      borderRadius: AppRadius.lg,
       backgroundColor: dark ? AppColors.elevatedDark : AppColors.surface,
       colorText: dark ? AppColors.inkDark : AppColors.ink,
-      barBlur: 20,
+      barBlur: 0,
       boxShadows: const [
         BoxShadow(
-          color: Color(0x1F1C1B19),
+          color: Color(0x2E193F2D),
           blurRadius: 24,
           offset: Offset(0, 8),
         ),
@@ -308,78 +294,6 @@ class AppToast {
       shouldIconPulse: false,
       duration: const Duration(milliseconds: 2400),
       animationDuration: const Duration(milliseconds: 300),
-    );
-  }
-}
-
-/// Borderless text field for iOS-style forms inside an [InsetGroup].
-class GroupTextField extends StatelessWidget {
-  const GroupTextField({
-    super.key,
-    required this.controller,
-    required this.placeholder,
-    this.obscure = false,
-    this.onToggleObscure,
-    this.keyboardType,
-    this.textInputAction,
-    this.autofillHints,
-    this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final String placeholder;
-  final bool obscure;
-  final VoidCallback? onToggleObscure;
-  final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final Iterable<String>? autofillHints;
-  final ValueChanged<String>? onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              obscureText: obscure,
-              keyboardType: keyboardType,
-              textInputAction: textInputAction,
-              autofillHints: autofillHints,
-              onSubmitted: onSubmitted,
-              autocorrect: false,
-              style: TextStyle(fontSize: 17, color: context.label),
-              decoration: InputDecoration(
-                hintText: placeholder,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-              ),
-            ),
-          ),
-          if (onToggleObscure != null)
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              minimumSize: const Size(44, 44),
-              onPressed: onToggleObscure,
-              child: Icon(
-                obscure ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-                size: 20,
-                color: context.labelSecondary,
-                semanticLabel: obscure
-                    ? 'Tampilkan sandi'
-                    : 'Sembunyikan sandi',
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

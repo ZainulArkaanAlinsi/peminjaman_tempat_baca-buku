@@ -1,13 +1,14 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/loans_controller.dart';
 import '../controllers/notifications_controller.dart';
+import '../controllers/shell_controller.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/ios_widgets.dart';
-import '../widgets/state_views.dart';
 
 /// Akun tab: profile summary, shortcuts and logout.
 class AccountPage extends StatelessWidget {
@@ -18,13 +19,21 @@ class AccountPage extends StatelessWidget {
       Get.find<NotificationsController>();
 
   Future<void> _logout() async {
-    final ok = await showIosConfirm(
+    final ok = await showAppConfirm(
       title: 'Keluar dari akun?',
       message: 'Kamu perlu masuk lagi untuk meminjam dan membaca buku.',
       confirmLabel: 'Keluar',
       destructive: true,
     );
     if (ok) await auth.logout();
+  }
+
+  void _openLoans({required bool history}) {
+    final loans = Get.find<LoansController>();
+    loans.setScope(
+      history ? LoansController.scopeHistory : LoansController.scopeActive,
+    );
+    Get.find<ShellController>().goTo(ShellController.loans);
   }
 
   @override
@@ -34,73 +43,101 @@ class AccountPage extends StatelessWidget {
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
-        largeNavBar(context, 'Akun'),
+        const SliverToBoxAdapter(child: ScreenHeader(title: 'Akun')),
         SliverToBoxAdapter(
           child: Obx(() {
             final user = auth.currentUser.value;
             if (user == null) return const SizedBox.shrink();
-            final initial = user.name.isEmpty
+            final initial = user.name.trim().isEmpty
                 ? '?'
-                : user.name.characters.first.toUpperCase();
+                : user.name.trim().characters.first.toUpperCase();
+            final phone = user.phone;
             return Column(
               children: [
-                const SizedBox(height: 8),
-                InsetGroup(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 30,
-                            backgroundColor: context.tintContainer,
-                            child: Text(
-                              initial,
-                              style: sansStyle(26, color: context.tint),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.margin,
+                  ),
+                  child: InfoCard(
+                    padding: const EdgeInsets.all(AppSpace.lg + 2),
+                    child: Row(
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: context.tint,
+                            shape: BoxShape.circle,
+                          ),
+                          child: SizedBox(
+                            width: 64,
+                            height: 64,
+                            child: Center(
+                              child: Text(
+                                initial,
+                                style: serifStyle(
+                                  28,
+                                  color: context.onTint,
+                                  height: 1,
+                                ),
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  user.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.headlineSmall,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.title2(color: context.label),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                user.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.callout(
+                                  color: context.labelSecondary,
                                 ),
-                                const SizedBox(height: 2),
+                              ),
+                              if (phone != null && phone.trim().isNotEmpty)
                                 Text(
-                                  user.email,
+                                  phone,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 15,
+                                  style: AppText.caption(
                                     color: context.labelSecondary,
-                                  ),
+                                  ).copyWith(fontFeatures: kTabular),
                                 ),
-                              ],
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.x2),
                 InsetGroup(
-                  dividerIndent: 60,
+                  header: 'Aktivitas',
+                  dividerIndent: 62,
                   children: [
                     GroupRow(
-                      title: 'Edit profil',
+                      title: 'Pinjaman aktif',
                       leading: SquircleIcon(
-                        icon: CupertinoIcons.person_fill,
+                        icon: CupertinoIcons.book_fill,
                         color: context.tint,
                       ),
-                      onTap: () => Get.toNamed(Routes.editProfile),
+                      onTap: () => _openLoans(history: false),
+                    ),
+                    GroupRow(
+                      title: 'Riwayat pinjaman',
+                      leading: SquircleIcon(
+                        icon: CupertinoIcons.clock_fill,
+                        color: context.tint,
+                      ),
+                      onTap: () => _openLoans(history: true),
                     ),
                     GroupRow(
                       title: 'Favorit',
@@ -113,9 +150,9 @@ class AccountPage extends StatelessWidget {
                     Obx(
                       () => GroupRow(
                         title: 'Notifikasi',
-                        leading: const SquircleIcon(
+                        leading: SquircleIcon(
                           icon: CupertinoIcons.bell_fill,
-                          color: AppColors.amber,
+                          color: context.warningText,
                         ),
                         trailing: CountBadge(count: notifications.unread.value),
                         onTap: () => Get.toNamed(Routes.notifications),
@@ -123,12 +160,26 @@ class AccountPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.x2),
                 InsetGroup(
+                  header: 'Pengaturan',
+                  dividerIndent: 62,
                   children: [
+                    GroupRow(
+                      title: 'Edit profil',
+                      leading: SquircleIcon(
+                        icon: CupertinoIcons.person_fill,
+                        color: context.tint,
+                      ),
+                      onTap: () => Get.toNamed(Routes.editProfile),
+                    ),
                     GroupRow(
                       title: 'Keluar',
                       destructive: true,
+                      leading: SquircleIcon(
+                        icon: CupertinoIcons.square_arrow_right,
+                        color: context.destructive,
+                      ),
                       onTap: _logout,
                     ),
                   ],

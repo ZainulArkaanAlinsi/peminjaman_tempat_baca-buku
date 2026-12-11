@@ -1,11 +1,89 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/brand.dart';
 import '../widgets/ios_widgets.dart';
+
+/// Forest brand panel on top, form below.
+class AuthHeader extends StatelessWidget {
+  const AuthHeader({super.key, required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpace.margin + 4,
+          MediaQuery.paddingOf(context).top + 28,
+          AppSpace.margin + 4,
+          32,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (Navigator.of(context).canPop()) ...[
+                  IconButton(
+                    tooltip: 'Kembali',
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Get.back<void>(),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 20,
+                      color: Color(0xFFF6F4ED),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                const BrandMark(size: 40, inverse: true),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Buku Siap Pinjam',
+                    style: AppText.label(
+                      color: const Color(0xFFF6F4ED),
+                    ).copyWith(fontSize: 15),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: AppText.display(color: const Color(0xFFF6F4ED)),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              style: AppText.body(
+                color: const Color(0xFFF6F4ED).withValues(alpha: 0.82),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class LoginPage extends StatelessWidget {
   LoginPage({super.key});
@@ -31,39 +109,41 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: AutofillGroup(
-          child: ListView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(top: 56, bottom: 24),
-            children: [
-              Center(child: BrandMark(size: 84)),
-              const SizedBox(height: 24),
-              Text(
-                'Masuk',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displaySmall,
+      body: AutofillGroup(
+        child: ListView(
+          physics: const BouncingScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.only(
+            bottom: 24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            const AuthHeader(
+              title: 'Masuk',
+              subtitle: 'Lanjutkan bacaanmu di Buku Siap Pinjam.',
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.margin,
+                AppSpace.x2,
+                AppSpace.margin,
+                0,
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Lanjutkan bacaanmu di Buku Siap Pinjam.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: context.labelSecondary),
-              ),
-              const SizedBox(height: 32),
-              InsetGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GroupTextField(
+                  AppTextField(
                     controller: emailController,
-                    placeholder: 'Email',
+                    label: 'Email',
+                    hint: 'nama@email.com',
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
                   ),
+                  const SizedBox(height: AppSpace.lg),
                   Obx(
-                    () => GroupTextField(
+                    () => AppTextField(
                       controller: passwordController,
-                      placeholder: 'Kata sandi',
+                      label: 'Kata sandi',
                       obscure: obscurePassword.value,
                       onToggleObscure: obscurePassword.toggle,
                       textInputAction: TextInputAction.done,
@@ -71,54 +151,33 @@ class LoginPage extends StatelessWidget {
                       onSubmitted: (_) => _submit(),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Obx(
-                  () => SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: authController.isLoading.value
-                          ? null
-                          : _submit,
-                      child: authController.isLoading.value
-                          ? const CupertinoActivityIndicator()
-                          : const Text('Masuk'),
+                  const SizedBox(height: AppSpace.x2),
+                  Obx(
+                    () => AppButton(
+                      label: 'Masuk',
+                      loading: authController.isLoading.value,
+                      onPressed: _submit,
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Belum punya akun?',
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: context.labelSecondary,
-                    ),
-                  ),
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    minimumSize: const Size(44, 44),
-                    onPressed: () => Get.toNamed(Routes.register),
-                    child: Text(
-                      'Daftar',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: context.tint,
+                  const SizedBox(height: AppSpace.sm),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Belum punya akun?',
+                        style: AppText.callout(color: context.labelSecondary),
                       ),
-                    ),
+                      TextButton(
+                        onPressed: () => Get.toNamed(Routes.register),
+                        child: const Text('Daftar'),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
