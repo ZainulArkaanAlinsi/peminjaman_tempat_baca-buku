@@ -19,6 +19,19 @@ it('renders the home page with real stats', function () {
         ->has('latest.data', 3));
 });
 
+it('passes real member context to the home page only for signed-in members', function () {
+    $book = Book::factory()->withCopies(1)->create();
+    $member = User::factory()->create();
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('member', null));
+
+    $this->actingAs($member)->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('member.active_loans', 0)
+        ->where('member.overdue', 0)
+        ->where('member.next_due_at', null)
+        ->where('member.reading', null));
+});
+
 it('filters the catalogue and shows a book page', function () {
     $cat = Category::factory()->create(['slug' => 'sejarah', 'name' => 'Sejarah']);
     $book = Book::factory()->withAuthor('Ahmad Tohari')->withCopies(1)->inCategory($cat)->create(['title' => 'Ronggeng Dukuh Paruk']);

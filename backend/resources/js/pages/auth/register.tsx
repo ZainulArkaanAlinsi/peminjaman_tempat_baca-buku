@@ -38,7 +38,7 @@ export default function Register() {
             </form>
 
             <p className="mt-8 text-center text-sm text-muted-foreground">
-                Sudah punya akun? <TextLink href={route('login')}>Masuk</TextLink>
+                Sudah punya akun? <TextLink href={route('login')} className="inline-flex min-h-11 items-center font-semibold">Masuk</TextLink>
             </p>
         </AuthLayout>
     );

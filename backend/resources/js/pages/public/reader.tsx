@@ -45,13 +45,13 @@ export default function Reader({ book, chapter, chapters, total }: Props) {
 
     const prev = chapter.position > 1 ? chapter.position - 1 : null;
     const next = chapter.position < total ? chapter.position + 1 : null;
-    const nav = 'inline-flex h-12 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors';
+    const nav = 'press inline-flex h-12 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-colors';
 
     return (
         <div className="min-h-dvh bg-background">
             <Seo title={`${chapter.title} · ${book.title}`} description={`Baca ${book.title} oleh ${book.author} secara online.`} noindex />
 
-            <header className="glass hairline-b sticky top-0 z-40">
+            <header className="glass hairline-b safe-top sticky top-0 z-40">
                 <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-3 sm:px-5">
                     <Button asChild variant="ghost" size="icon" className="size-11 shrink-0 rounded-full">
                         <Link href={route('books.show', book.slug)} aria-label="Kembali ke halaman buku"><ArrowLeft aria-hidden /></Link>
@@ -91,18 +91,18 @@ export default function Reader({ book, chapter, chapters, total }: Props) {
                 </div>
             </header>
 
-            <main className="mx-auto max-w-[680px] px-5 pt-10 pb-16 sm:pt-14">
+            <main className="mx-auto max-w-[680px] px-5 pt-8 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pt-14">
                 <p className="text-sm text-muted-foreground tabular">Bab {chapter.position}</p>
-                <h1 className="mt-1 font-serif text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{chapter.title}</h1>
+                <h1 className="mt-1 font-serif text-[28px] leading-[34px] font-semibold text-balance sm:text-4xl">{chapter.title}</h1>
                 <div
-                    className="reader-body mt-8 font-serif leading-[1.7] text-foreground/90 [&_p]:mb-[1.1em]"
+                    className="reader-body mt-6 font-serif leading-[1.75] text-foreground/90 [&_p]:mb-[1.1em]"
                     style={{ fontSize: `${SIZES[sizeIdx]}px` }}
                     dangerouslySetInnerHTML={{ __html: chapter.body }}
                 />
 
-                <nav aria-label="Navigasi bab" className="mt-12 flex items-center justify-between gap-3 border-t border-border/60 pt-6">
+                <nav aria-label="Navigasi bab" className="mt-12 flex items-center justify-between gap-3 border-t border-border pt-6">
                     {prev ? (
-                        <Link href={route('reader.show', [book.slug, prev])} className={cn(nav, 'bg-secondary hover:bg-secondary/80')}><ChevronLeft className="size-4" aria-hidden />Bab sebelumnya</Link>
+                        <Link href={route('reader.show', [book.slug, prev])} className={cn(nav, 'bg-accent text-accent-foreground hover:bg-accent/70')}><ChevronLeft className="size-4" aria-hidden />Bab sebelumnya</Link>
                     ) : <span />}
                     {next ? (
                         <Link href={route('reader.show', [book.slug, next])} className={cn(nav, 'bg-primary text-primary-foreground hover:bg-primary/90')}>Bab berikutnya<ChevronRight className="size-4" aria-hidden /></Link>

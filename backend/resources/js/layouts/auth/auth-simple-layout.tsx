@@ -15,8 +15,8 @@ const POINTS = [
 ];
 
 const SPINES: [string, number, string][] = [
-    ['#2f5d46', 78, '#e9dfb8'], ['#7b2d33', 92, '#f0d9b5'], ['#223a5e', 70, '#e8dcc0'], ['#b9852b', 86, '#fbf1d6'], ['#5b3a63', 96, '#ecd9c2'],
-    ['#1f6b6b', 74, '#e6ecd2'], ['#b2573a', 88, '#fbe9d0'], ['#4b5563', 80, '#eadfca'], ['#2f5d46', 94, '#e9dfb8'], ['#7b2d33', 72, '#f0d9b5'],
+    ['#193f2d', 78, '#e9dfb8'], ['#7b2d33', 92, '#f0d9b5'], ['#223a5e', 70, '#e8dcc0'], ['#b9852b', 86, '#fbf1d6'], ['#5b3a63', 96, '#ecd9c2'],
+    ['#1f6b6b', 74, '#e6ecd2'], ['#b2573a', 88, '#fbe9d0'], ['#4b5563', 80, '#eadfca'], ['#193f2d', 94, '#e9dfb8'], ['#7b2d33', 72, '#f0d9b5'],
 ];
 
 /** Decorative shelf of cloth-bound spines. */
@@ -40,7 +40,7 @@ function Shelf() {
 export default function AuthSimpleLayout({ children, title, description }: AuthLayoutProps) {
     return (
         <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <aside className="paper-bg hidden flex-col justify-between border-r border-border/70 bg-surface p-12 lg:flex">
+            <aside className="hidden flex-col justify-between bg-accent p-12 text-accent-foreground lg:flex dark:bg-surface">
                 <Link href={route('home')} aria-label="Buku Siap Pinjam, beranda">
                     <Logo />
                 </Link>
@@ -48,8 +48,8 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                     <p className="font-serif text-4xl leading-tight font-semibold tracking-tight text-balance">Pinjam buku tanpa antre, baca tanpa tergesa.</p>
                     <ul className="mt-8 space-y-4">
                         {POINTS.map(({ icon: Icon, text }) => (
-                            <li key={text} className="flex items-start gap-3 text-sm text-muted-foreground">
-                                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
+                            <li key={text} className="flex items-start gap-3 text-sm text-accent-foreground/85">
+                                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-primary">
                                     <Icon className="size-4" aria-hidden />
                                 </span>
                                 <span className="pt-2">{text}</span>
@@ -58,16 +58,16 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                     </ul>
                     <Shelf />
                 </div>
-                <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Buku Siap Pinjam</p>
+                <p className="text-xs text-accent-foreground/70">© {new Date().getFullYear()} Buku Siap Pinjam</p>
             </aside>
 
-            <main className="flex flex-col px-5 py-8 sm:px-10">
-                <Link href={route('home')} aria-label="Buku Siap Pinjam, beranda" className="self-start lg:hidden">
+            <main className="flex flex-col px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10">
+                <Link href={route('home')} aria-label="Buku Siap Pinjam, beranda" className="flex min-h-11 items-center self-start lg:hidden">
                     <Logo />
                 </Link>
-                <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-                    <div className="mb-8">
-                        <h1 className="font-serif text-3xl leading-tight font-semibold tracking-tight text-balance">{title}</h1>
+                <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-8">
+                    <div className="mb-6">
+                        <h1 className="large-title text-balance">{title}</h1>
                         {description && <p className="mt-2 text-sm text-muted-foreground text-balance">{description}</p>}
                     </div>
                     {children}

@@ -9,7 +9,7 @@ export function RatingStars({ value, count, size = 'sm', className, compact }: {
     return (
         <span className={cn('inline-flex items-center gap-1 tabular', size === 'md' ? 'text-sm' : 'text-xs', className)} aria-label={`Rating ${value} dari 5`}>
             <Star className={cn('fill-star text-star', size === 'md' ? 'size-4' : 'size-3.5')} aria-hidden />
-            <span className="font-semibold text-foreground">{value.toFixed(1)}</span>
+            <span className="font-semibold text-amber-text">{value.toFixed(1)}</span>
             {count !== undefined && <span className="text-muted-foreground">({count})</span>}
         </span>
     );

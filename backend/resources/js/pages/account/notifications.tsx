@@ -24,7 +24,7 @@ export default function Notifications({ notifications }: { notifications: Pagina
             description="Kabar terbaru soal pinjamanmu."
             actions={
                 unread > 0 ? (
-                    <Button variant="outline" className="h-11 md:h-10" onClick={() => router.post(route('account.notifications.readAll'), {}, { preserveScroll: true })}>
+                    <Button variant="outline" className="h-11" onClick={() => router.post(route('account.notifications.readAll'), {}, { preserveScroll: true })}>
                         Tandai semua dibaca
                     </Button>
                 ) : undefined
@@ -34,10 +34,10 @@ export default function Notifications({ notifications }: { notifications: Pagina
             {notifications.data.length === 0 ? (
                 <EmptyState icon={Bell} title="Belum ada notifikasi" description="Persetujuan, pengingat jatuh tempo, dan kabar lain akan muncul di sini." />
             ) : (
-                <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-card">
+                <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-surface shadow-card">
                     {notifications.data.map((n) => (
                         <li key={n.id}>
-                            <button onClick={() => open(n)} className="flex min-h-14 w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-elevated">
+                            <button onClick={() => open(n)} className={cn('flex min-h-14 w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent/50', !n.read && 'bg-accent/40')}>
                                 <span className={cn('mt-2 size-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : 'bg-primary')} aria-hidden />
                                 <span className="min-w-0 flex-1">
                                     <span className={cn('block text-sm', n.read ? 'font-medium' : 'font-semibold')}>

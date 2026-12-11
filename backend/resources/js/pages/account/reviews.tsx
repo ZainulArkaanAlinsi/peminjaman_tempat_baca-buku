@@ -34,7 +34,7 @@ export default function Reviews({ reviews }: { reviews: Paginated<Review> }) {
             ) : (
                 <ul className="space-y-3">
                     {reviews.data.map((r) => (
-                        <li key={r.id} className="flex gap-4 rounded-2xl border border-border/70 bg-surface shadow-card p-4">
+                        <li key={r.id} className="flex gap-4 rounded-2xl bg-surface p-4 shadow-card">
                             {r.book && (
                                 <Link href={route('books.show', r.book.slug)} className="w-14 shrink-0 sm:w-16" aria-label={`Buka ${r.book.title}`}>
                                     <BookCover src={r.book.cover_url} title={r.book.title} />
@@ -42,7 +42,7 @@ export default function Reviews({ reviews }: { reviews: Paginated<Review> }) {
                             )}
                             <div className="min-w-0 flex-1">
                                 {r.book && (
-                                    <h3 className="line-clamp-1 font-serif text-lg font-semibold">
+                                    <h3 className="line-clamp-1 text-base font-semibold">
                                         <Link href={route('books.show', r.book.slug)} className="hover:underline">
                                             {r.book.title}
                                         </Link>
@@ -54,7 +54,7 @@ export default function Reviews({ reviews }: { reviews: Paginated<Review> }) {
                                     {r.is_hidden && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">Disembunyikan admin</span>}
                                 </div>
                                 {r.body && <p className="mt-2 text-sm whitespace-pre-line">{r.body}</p>}
-                                <Button variant="ghost" className="mt-2 -ml-3 h-11 text-destructive hover:text-destructive md:h-10" onClick={() => setTarget(r)}>
+                                <Button variant="ghost" className="mt-2 -ml-3 h-11 text-destructive hover:text-destructive" onClick={() => setTarget(r)}>
                                     Hapus ulasan
                                 </Button>
                             </div>

@@ -39,7 +39,7 @@ export default function Login({ status, canResetPassword }: { status?: string; c
                     value={data.password}
                     onChange={(e) => setData('password', e.target.value)}
                     error={errors.password}
-                    aside={canResetPassword ? <TextLink href={route('password.request')} className="text-sm">Lupa kata sandi?</TextLink> : undefined}
+                    aside={canResetPassword ? <TextLink href={route('password.request')} className="inline-flex min-h-11 items-center text-sm">Lupa kata sandi?</TextLink> : undefined}
                 />
 
                 <div className="flex min-h-11 items-center gap-3">
@@ -54,7 +54,7 @@ export default function Login({ status, canResetPassword }: { status?: string; c
             </form>
 
             <p className="mt-8 text-center text-sm text-muted-foreground">
-                Belum punya akun? <TextLink href={route('register')}>Buat akun</TextLink>
+                Belum punya akun? <TextLink href={route('register')} className="inline-flex min-h-11 items-center">Buat akun</TextLink>
             </p>
         </AuthLayout>
     );

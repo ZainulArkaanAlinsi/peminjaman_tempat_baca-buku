@@ -62,7 +62,7 @@ export function PwaManager({ offerInstall = true }: { offerInstall?: boolean }) 
     };
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h)+var(--sticky-h,0px)+12px)] z-50 flex flex-col items-center gap-2 px-4 md:bottom-6">
             {offline && (
                 <div role="status" className="pointer-events-auto flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm text-background shadow-lg">
                     <WifiOff className="size-4" aria-hidden /> Kamu offline. Peminjaman butuh internet.
