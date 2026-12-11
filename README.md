@@ -16,8 +16,8 @@ clients (website with PWA, admin dashboard, Flutter app).
 | Flutter web build | https://zainularkaanalinsi.github.io/peminjaman_tempat_baca-buku/ |
 | Android APK v2.0.0 | [GitHub Releases](https://github.com/ZainulArkaanAlinsi/peminjaman_tempat_baca-buku/releases/latest) |
 
-Hosted on Render's free plan: the first request after 15 minutes idle takes about a minute, and the
-free database expires on 2027-01-09. See `docs/DEPLOYMENT.md`.
+Hosted on Render's free plan (the first request after 15 minutes idle takes about a minute) with a
+free Supabase Postgres database. See `docs/DEPLOYMENT.md`.
 
 ## Design
 

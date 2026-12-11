@@ -28,7 +28,7 @@ Both the web controllers and the API controllers call the same service classes
 
 - **Laravel 12 + Inertia + React + TypeScript** for website and admin: one deployable app,
   server-side routing, typed pages, no separate SPA API layer for the web.
-- **PostgreSQL** (Render, free tier, PostgreSQL 18). The schema uses only portable Laravel column
+- **PostgreSQL** (Supabase, free tier, PostgreSQL 17, schema `bsp`). The schema uses only portable Laravel column
   types, so MySQL 8 also works; tests run on SQLite in memory and on PostgreSQL in CI.
 - **Inventory per physical copy** (`book_copies`). A loan is bound to one copy, so stock is the
   count of copies with status `available`. Lost or damaged copies are tracked individually.
@@ -44,7 +44,7 @@ Both the web controllers and the API controllers call the same service classes
 ## Deployment target
 
 - Backend: Render web service (Docker), free plan, deployed from `render.yaml` on every push to `main`.
-- Database: Render PostgreSQL 18, free plan, wired into `DB_URL` by the Blueprint (expires 2027-01-09).
+- Database: Supabase Postgres 17, free plan, project `elibro`, schema and role `bsp`, session pooler; `DB_URL` and `DB_SEARCH_PATH` are set in the Render dashboard.
 - Scheduler: `start.sh` runs `loans:maintain` on boot and hourly while awake; an hourly GitHub
   Actions workflow wakes the instance or calls the protected `/internal/cron` endpoint.
 - Admins: `library:bootstrap` promotes registered emails listed in `LIBRARY_ADMIN_EMAILS`.

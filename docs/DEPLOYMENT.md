@@ -1,7 +1,7 @@
 # Deployment
 
-Live setup (December 2026): a Render Docker web service plus a Render PostgreSQL 18 database, both
-on the free plan and both declared in `render.yaml` (repo root) as one Blueprint with auto-sync.
+Live setup (since 2026-12-11): a Render Docker web service (free plan, `render.yaml` Blueprint with
+auto-sync) plus a Supabase Postgres database (free plan, project `elibro`, schema and role `bsp`).
 `backend/Dockerfile` builds the image and `backend/docker/start.sh` boots it.
 
 | What | Where |
@@ -12,9 +12,23 @@ on the free plan and both declared in `render.yaml` (repo root) as one Blueprint
 
 ## 1. Render Blueprint
 1. Render → New → Blueprint → this repository. Render reads `render.yaml` and creates the web
-   service and the `buku-siap-pinjam-db` database.
-2. `DB_URL` is wired from the database (`fromDatabase` → `connectionString`); there is no database
-   password to copy. `DB_SEARCH_PATH=public`.
+   service. (`render.yaml` still declares the old Render database `buku-siap-pinjam-db`; it is
+   unused and expires on 2027-01-09.)
+2. Database: Supabase, session pooler on port 5432 (`aws-1-us-west-1.pooler.supabase.com`; the
+   `aws-0` host does not work for this project). Role `bsp` owns schema `bsp` and cannot write to
+   other schemas in the project. To set a password without typing one, run this in the Supabase
+   SQL Editor; it sets a random password and returns the full URL:
+   ```sql
+   create or replace function pg_temp.bsp_reset() returns text language plpgsql as $$
+   declare pw text := encode(extensions.gen_random_bytes(18), 'hex');
+   begin
+     execute format('alter role bsp with password %L', pw);
+     return 'postgresql://bsp.<project-ref>:' || pw || '@aws-1-us-west-1.pooler.supabase.com:5432/postgres';
+   end $$;
+   select pg_temp.bsp_reset() as db_url;
+   ```
+   Paste the result into `DB_URL` and set `DB_SEARCH_PATH=bsp` in the Render dashboard (both are
+   `sync: false`), then deploy. Running it again rotates the password.
 3. `APP_KEY` and `LIBRARY_CRON_TOKEN` use `generateValue`. Render's key has no `base64:` prefix;
    `start.sh` adds it.
 4. Set the `sync: false` variables in the dashboard: `APP_URL` (the onrender.com URL or your
@@ -66,7 +80,7 @@ URLs (`AppServiceProvider`) and secure cookies (`SESSION_SECURE_COOKIE=true`).
 ## 7. Logs, errors, backups
 - Logs: `LOG_CHANNEL=stderr` → Render logs.
 - Error monitoring: add Sentry (`sentry/sentry-laravel`) with `SENTRY_LARAVEL_DSN` when needed.
-- Backups: the free Render database has no backups. Export with `pg_dump` if the data matters.
+- Backups: do not rely on the free plan for backups. Export with `pg_dump` if the data matters.
 
 ## 8. Flutter
 - GitHub Pages: `.github/workflows/deploy-web.yml` builds with
@@ -79,7 +93,11 @@ URLs (`AppServiceProvider`) and secure cookies (`SESSION_SECURE_COOKIE=true`).
 See `FLUTTER_INTEGRATION.md`.
 
 ## 9. Free plan limits
-- **The free database expires on 2027-01-09.** Before then, upgrade it or move the data
-  (`pg_dump` / `pg_restore`) to another host and point `DB_URL` there.
+- Supabase free projects pause after 7 days without database activity (restorable for 90 days).
+  The hourly GitHub cron wakes the web service, which runs `loans:maintain` against the database,
+  so the project stays active while that workflow runs.
+- Supabase free allows two active projects per account and 500 MB per project; this app shares the
+  `elibro` project with E-libro.
+- The old Render database (`buku-siap-pinjam-db`) is unused and expires on 2027-01-09.
 - The web service sleeps after 15 minutes idle (first request takes about a minute).
 - Fine for a demo; use paid instances for real users.
