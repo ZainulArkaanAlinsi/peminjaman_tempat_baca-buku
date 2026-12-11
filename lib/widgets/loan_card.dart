@@ -7,6 +7,7 @@ import '../app/theme.dart';
 import '../models/loan.dart';
 import '../utils/helpers.dart';
 import 'book_card.dart';
+import 'app_ui.dart';
 import 'ios_widgets.dart';
 
 Color loanStatusColor(BuildContext context, LoanStatus status) =>
@@ -165,6 +166,17 @@ class LoanTimeline extends StatelessWidget {
   }
 }
 
+IconData loanStatusIcon(LoanStatus status) => switch (status) {
+  LoanStatus.pending => CupertinoIcons.clock,
+  LoanStatus.approved => CupertinoIcons.bag_fill,
+  LoanStatus.borrowed => CupertinoIcons.book_fill,
+  LoanStatus.overdue => CupertinoIcons.exclamationmark_triangle_fill,
+  LoanStatus.returnRequested => CupertinoIcons.arrow_uturn_left,
+  LoanStatus.returned => CupertinoIcons.checkmark_circle_fill,
+  LoanStatus.cancelled => CupertinoIcons.xmark_circle,
+  LoanStatus.rejected => CupertinoIcons.xmark_circle_fill,
+};
+
 class LoanCard extends StatelessWidget {
   const LoanCard({
     super.key,
@@ -185,161 +197,110 @@ class LoanCard extends StatelessWidget {
     final color = loanStatusColor(context, loan.status);
     final hasTimeline = loanStepIndex(loan.status) != null;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.surface,
-          shape: squircle(12),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PressableScale(
-                semanticLabel: book?.title,
-                onTap: book == null
-                    ? null
-                    : () => Get.toNamed(Routes.bookDetail, arguments: book),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BookCover(book: book, width: 64, height: 96, radius: 6),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.margin,
+        vertical: 6,
+      ),
+      child: InfoCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PressableScale(
+              semanticLabel: book?.title,
+              onTap: book == null
+                  ? null
+                  : () => Get.toNamed(Routes.bookDetail, arguments: book),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BookCover(book: book, width: 72, height: 108),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          book?.title ?? 'Buku',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.title3(color: context.label),
+                        ),
+                        if (book != null && book.author.isNotEmpty) ...[
+                          const SizedBox(height: 2),
                           Text(
-                            book?.title ?? 'Buku',
-                            maxLines: 2,
+                            book.author,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: sansStyle(
-                              17,
-                              color: context.label,
-                              height: 1.2,
-                            ),
-                          ),
-                          if (book != null && book.author.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              book.author,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: context.labelSecondary,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 10),
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              child: Text(
-                                loan.statusLabel,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: color,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            loanDetailLine(loan),
-                            style: TextStyle(
-                              fontSize: 13,
-                              height: 1.3,
-                              fontWeight: loan.isLate
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: loan.isLate
-                                  ? context.destructive
-                                  : context.labelSecondary,
-                              fontFeatures: kTabular,
+                            style: AppText.callout(
+                              color: context.labelSecondary,
                             ),
                           ),
                         ],
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: StatusBadge(
+                            label: loan.statusLabel,
+                            color: color,
+                            icon: loanStatusIcon(loan.status),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          loanDetailLine(loan),
+                          style:
+                              AppText.caption(
+                                color: loan.isLate
+                                    ? context.destructive
+                                    : context.labelSecondary,
+                              ).copyWith(
+                                fontWeight: loan.isLate
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                fontFeatures: kTabular,
+                                height: 1.3,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (hasTimeline) ...[
+              const SizedBox(height: 16),
+              LoanTimeline(status: loan.status),
+            ],
+            if (loan.canCancel || loan.canRequestReturn) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  if (loan.canCancel)
+                    Expanded(
+                      child: AppButton(
+                        label: 'Batalkan',
+                        style: AppButtonStyle.danger,
+                        compact: true,
+                        loading: busy,
+                        onPressed: onCancel,
                       ),
                     ),
-                  ],
-                ),
+                  if (loan.canCancel && loan.canRequestReturn)
+                    const SizedBox(width: 10),
+                  if (loan.canRequestReturn)
+                    Expanded(
+                      child: AppButton(
+                        label: 'Kembalikan',
+                        style: AppButtonStyle.secondary,
+                        compact: true,
+                        loading: busy,
+                        onPressed: onReturn,
+                      ),
+                    ),
+                ],
               ),
-              if (hasTimeline) ...[
-                const SizedBox(height: 16),
-                LoanTimeline(status: loan.status),
-              ],
-              if (loan.canCancel || loan.canRequestReturn) ...[
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    if (loan.canCancel)
-                      Expanded(
-                        child: _ActionButton(
-                          label: 'Batalkan',
-                          destructive: true,
-                          busy: busy,
-                          onPressed: onCancel,
-                        ),
-                      ),
-                    if (loan.canCancel && loan.canRequestReturn)
-                      const SizedBox(width: 10),
-                    if (loan.canRequestReturn)
-                      Expanded(
-                        child: _ActionButton(
-                          label: 'Kembalikan',
-                          busy: busy,
-                          onPressed: onReturn,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.onPressed,
-    this.destructive = false,
-    this.busy = false,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final bool destructive;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = destructive ? context.destructive : context.tint;
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      minimumSize: const Size(44, 44),
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(12),
-      onPressed: busy ? null : onPressed,
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: color,
+          ],
         ),
       ),
     );

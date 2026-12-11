@@ -1,3 +1,4 @@
+import 'package:buku_siap_pinjam/models/app_notification.dart';
 import 'package:buku_siap_pinjam/models/book.dart';
 import 'package:buku_siap_pinjam/models/chapter.dart';
 import 'package:buku_siap_pinjam/models/loan.dart';
@@ -6,6 +7,7 @@ import 'package:buku_siap_pinjam/models/review.dart';
 import 'package:buku_siap_pinjam/services/api_client.dart';
 import 'package:buku_siap_pinjam/services/book_service.dart';
 import 'package:buku_siap_pinjam/services/loan_service.dart';
+import 'package:buku_siap_pinjam/services/notification_service.dart';
 import 'package:buku_siap_pinjam/services/reading_service.dart';
 import 'package:buku_siap_pinjam/services/token_store.dart';
 import 'package:http/http.dart' as http;
@@ -192,4 +194,20 @@ class FakeReadingService extends ReadingService {
   Future<void> saveProgress(String slug, int position, int percent) async {
     saved.add((position, percent));
   }
+}
+
+class FakeNotificationService extends NotificationService {
+  FakeNotificationService({this.items = const []}) : super(offlineClient());
+
+  List<AppNotification> items;
+
+  @override
+  Future<Paged<AppNotification>> list({int page = 1}) async =>
+      Paged(items: items, unread: items.where((n) => !n.read).length);
+
+  @override
+  Future<void> markRead(String id) async {}
+
+  @override
+  Future<void> markAllRead() async {}
 }

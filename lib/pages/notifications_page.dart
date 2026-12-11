@@ -8,6 +8,8 @@ import '../controllers/notifications_controller.dart';
 import '../controllers/shell_controller.dart';
 import '../models/app_notification.dart';
 import '../utils/helpers.dart';
+import '../widgets/app_ui.dart';
+import '../widgets/ios_widgets.dart';
 import '../widgets/state_views.dart';
 
 class NotificationsPage extends StatefulWidget {
@@ -44,9 +46,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         title: const Text('Notifikasi'),
         actions: [
           Obx(
-            () => CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              minimumSize: const Size(44, 44),
+            () => TextButton(
               onPressed: controller.unread.value > 0
                   ? controller.markAllRead
                   : null,
@@ -57,7 +57,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
       body: Obx(() {
         if (controller.isLoading.value && controller.items.isEmpty) {
-          return const Center(child: CupertinoActivityIndicator(radius: 14));
+          return const ListSkeleton(rows: 5);
         }
         if (controller.items.isEmpty && controller.error.value.isNotEmpty) {
           return ErrorState(
@@ -82,13 +82,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
             onRefresh: controller.load,
             child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.only(
-                top: 8,
-                bottom: 24 + MediaQuery.paddingOf(context).bottom,
+              padding: EdgeInsets.fromLTRB(
+                AppSpace.margin,
+                8,
+                AppSpace.margin,
+                24 + MediaQuery.paddingOf(context).bottom,
               ),
               itemCount: items.length,
-              separatorBuilder: (_, _) =>
-                  Divider(height: 0.5, indent: 36, color: context.separator),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, i) => _Tile(n: items[i], onTap: _open),
             ),
           ),
@@ -106,66 +107,79 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final icon =
+        (n.bookSlug != null && n.bookSlug!.isNotEmpty) || n.loanId != null
+        ? CupertinoIcons.book_fill
+        : CupertinoIcons.bell_fill;
+    return InfoCard(
       onTap: () => onTap(n),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 20,
-                child: n.read
-                    ? null
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 6),
+      semanticLabel: n.read ? n.title : 'Belum dibaca, ${n.title}',
+      color: n.read
+          ? null
+          : Color.alphaBlend(
+              context.tintContainer.withValues(alpha: 0.55),
+              context.surface,
+            ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SquircleIcon(
+            icon: icon,
+            color: n.read ? context.labelSecondary : context.tint,
+            size: 40,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        n.title,
+                        style: AppText.title3(color: context.label).copyWith(
+                          fontSize: 15,
+                          fontWeight: n.read
+                              ? FontWeight.w500
+                              : FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (!n.read) ...[
+                      const SizedBox(width: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: context.tint,
                             shape: BoxShape.circle,
                           ),
-                          child: const SizedBox(width: 10, height: 10),
-                        ),
-                      ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      n.title,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: n.read ? FontWeight.w400 : FontWeight.w600,
-                        color: context.label,
-                      ),
-                    ),
-                    if (n.body.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        n.body,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: context.labelSecondary,
+                          child: const SizedBox(width: 9, height: 9),
                         ),
                       ),
                     ],
-                    const SizedBox(height: 4),
-                    Text(
-                      Helpers.timeAgo(n.createdAt),
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.labelSecondary,
-                      ),
-                    ),
                   ],
                 ),
-              ),
-            ],
+                if (n.body.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    n.body,
+                    style: AppText.body(
+                      color: context.labelSecondary,
+                    ).copyWith(fontSize: 14, height: 1.4),
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Text(
+                  Helpers.timeAgo(n.createdAt),
+                  style: AppText.caption(color: context.labelSecondary),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Sedang offline · {{ config('app.name') }}</title>
     <style>
-        :root { color-scheme: light dark; --bg:#f6f2e9; --fg:#1c1b19; --muted:#5f5a50; --primary:#2f5d46; }
-        @media (prefers-color-scheme: dark) { :root { --bg:#111311; --fg:#ede9e0; --muted:#a9a397; --primary:#86bf9f; } }
+        :root { color-scheme: light dark; --bg:#f6f4ed; --fg:#202820; --muted:#5e665e; --primary:#193f2d; }
+        @media (prefers-color-scheme: dark) { :root { --bg:#0f1411; --fg:#ecefe9; --muted:#a3aca4; --primary:#8fc2a5; } }
         body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
                font: 16px/1.5 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; padding: 24px; }
         main { max-width: 420px; text-align:center; }

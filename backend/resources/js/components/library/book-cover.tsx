@@ -13,7 +13,7 @@ interface Props {
 
 /** Book-cloth palettes: [base, deeper shade, foil/ink color]. */
 const CLOTH: [string, string, string][] = [
-    ['#2f5d46', '#1f4231', '#e9dfb8'], // forest
+    ['#193f2d', '#102a1e', '#e9dfb8'], // forest
     ['#7b2d33', '#561d23', '#f0d9b5'], // oxblood
     ['#223a5e', '#15263f', '#e8dcc0'], // navy
     ['#b9852b', '#8a5f1a', '#fbf1d6'], // ochre
@@ -63,28 +63,35 @@ function GeneratedCover({ title, author }: { title: string; author?: string | nu
 /** 2:3 cover. Real artwork when available, otherwise a generated cloth-bound cover. */
 export function BookCover({ src, title, author, className, priority = false }: Props) {
     const [failed, setFailed] = useState(false);
-    useEffect(() => setFailed(false), [src]);
+    const [loaded, setLoaded] = useState(false);
+    useEffect(() => {
+        setFailed(false);
+        setLoaded(false);
+    }, [src]);
     const show = src && !failed;
 
     return (
-        <div className={cn('relative isolate aspect-[2/3] overflow-hidden rounded-[4px_8px_8px_4px] bg-secondary shadow-[0_1px_1px_rgb(28_27_25/0.12),0_10px_22px_-10px_rgb(28_27_25/0.5)] ring-1 ring-black/5 dark:ring-white/10', className)}>
-            {show ? (
+        <div className={cn('shadow-cover relative isolate aspect-[2/3] overflow-hidden rounded-[6px] bg-secondary ring-1 ring-black/5 dark:ring-white/10', className)}>
+            {/* generated cover is the placeholder while artwork loads, and the fallback when there is none */}
+            <GeneratedCover title={title} author={author} />
+            {show && (
                 <img
                     src={src}
                     alt={`Sampul ${title}`}
                     loading={priority ? 'eager' : 'lazy'}
                     decoding="async"
                     fetchPriority={priority ? 'high' : 'auto'}
+                    ref={(el) => {
+                        if (el?.complete && el.naturalWidth > 0) setLoaded(true);
+                    }}
+                    onLoad={() => setLoaded(true)}
                     onError={() => setFailed(true)}
-                    className="size-full object-cover"
+                    className={cn('absolute inset-0 size-full object-cover transition-opacity duration-200', loaded ? 'opacity-100' : 'opacity-0')}
                 />
-            ) : (
-                <GeneratedCover title={title} author={author} />
             )}
-            {/* spine: hinge groove + soft shade */}
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-gradient-to-r from-black/30 via-black/10 to-transparent" aria-hidden />
-            <div className="pointer-events-none absolute inset-y-0 left-[7%] w-px bg-white/25" aria-hidden />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" aria-hidden />
+            {/* 3px spine strip on the left edge */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-black/25" aria-hidden />
+            <div className="pointer-events-none absolute inset-y-0 left-[3px] w-px bg-white/25" aria-hidden />
         </div>
     );
 }

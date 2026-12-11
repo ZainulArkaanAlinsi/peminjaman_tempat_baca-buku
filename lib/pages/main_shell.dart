@@ -1,14 +1,12 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../app/theme.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/book_controller.dart';
 import '../controllers/loans_controller.dart';
 import '../controllers/notifications_controller.dart';
 import '../controllers/shell_controller.dart';
-import '../widgets/state_views.dart';
+import '../widgets/app_bottom_nav.dart';
 import 'account_page.dart';
 import 'catalog_page.dart';
 import 'home_page.dart';
@@ -57,6 +55,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     switch (tab) {
       case ShellController.home:
         books.loadHome();
+        Get.find<LoansController>().load(LoansController.scopeActive);
         notifications.refreshBadge();
       case ShellController.catalog:
         books.loadBooks();
@@ -78,63 +77,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           index: index,
           children: [HomePage(), CatalogPage(), LoansPage(), AccountPage()],
         ),
-        bottomNavigationBar: CupertinoTabBar(
+        bottomNavigationBar: AppBottomNav(
           currentIndex: index,
           onTap: _shell.goTo,
-          activeColor: context.tint,
-          inactiveColor: context.labelSecondary,
-          backgroundColor: context.isDark
-              ? const Color(0xBD1D1D1F)
-              : const Color(0xC7F9F9F9),
-          border: Border(top: BorderSide(color: context.separator, width: 0.5)),
-          items: [
-            const BottomNavigationBarItem(
-              icon: Icon(CupertinoIcons.house),
-              activeIcon: Icon(CupertinoIcons.house_fill),
-              label: 'Beranda',
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(CupertinoIcons.search),
-              label: 'Katalog',
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(CupertinoIcons.book),
-              activeIcon: Icon(CupertinoIcons.book_fill),
-              label: 'Pinjaman',
-            ),
-            BottomNavigationBarItem(
-              icon: _BadgedIcon(
-                icon: CupertinoIcons.person_crop_circle,
-                count: notifications.unread.value,
-              ),
-              activeIcon: _BadgedIcon(
-                icon: CupertinoIcons.person_crop_circle_fill,
-                count: notifications.unread.value,
-              ),
-              label: 'Akun',
-            ),
-          ],
+          items: appNavItems(accountBadge: notifications.unread.value),
         ),
       );
     });
-  }
-}
-
-class _BadgedIcon extends StatelessWidget {
-  const _BadgedIcon({required this.icon, required this.count});
-
-  final IconData icon;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Icon(icon),
-        if (count > 0)
-          Positioned(top: -4, right: -10, child: CountBadge(count: count)),
-      ],
-    );
   }
 }

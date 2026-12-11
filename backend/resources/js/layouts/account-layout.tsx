@@ -21,10 +21,10 @@ export default function AccountLayout({ title, description, actions, children }:
 
     return (
         <PublicLayout>
-            <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 md:pt-12">
+            <div className="mx-auto max-w-6xl px-5 pt-5 sm:px-8 md:pt-12">
                 <div className="md:grid md:grid-cols-[220px_1fr] md:gap-10">
-                    <nav aria-label="Menu akun" className="-mx-5 mb-6 overflow-x-auto px-5 scrollbar-none md:mx-0 md:mb-0 md:px-0">
-                        <ul className="flex gap-1 rounded-[14px] bg-secondary p-1 md:sticky md:top-24 md:flex-col md:gap-0.5 md:rounded-none md:bg-transparent md:p-0">
+                    <nav aria-label="Menu akun" className="scrollbar-none -mx-5 mb-5 overflow-x-auto px-5 py-1 md:mx-0 md:mb-0 md:px-0 md:py-0">
+                        <ul className="flex gap-2 md:sticky md:top-24 md:flex-col md:gap-0.5">
                             {ITEMS.map(({ label, href, icon: Icon, exact }) => {
                                 const active = exact ? path === href : path.startsWith(href);
                                 return (
@@ -33,13 +33,13 @@ export default function AccountLayout({ title, description, actions, children }:
                                             href={href}
                                             aria-current={active ? 'page' : undefined}
                                             className={cn(
-                                                'flex h-11 items-center gap-2.5 rounded-[11px] px-4 text-sm font-medium whitespace-nowrap transition-colors md:rounded-xl md:px-3',
-                                                active ? 'bg-surface text-foreground shadow-sm md:bg-primary md:text-primary-foreground md:shadow-none' : 'text-muted-foreground hover:text-foreground',
+                                                'press flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors md:rounded-xl md:px-3',
+                                                active ? 'bg-primary text-primary-foreground md:bg-accent md:text-accent-foreground' : 'bg-surface text-foreground shadow-card hover:bg-accent md:bg-transparent md:shadow-none',
                                             )}
                                         >
                                             <Icon className="size-4" aria-hidden />
                                             {label}
-                                            {label === 'Notifikasi' && unread > 0 && <span className="ml-auto rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-destructive-foreground tabular">{unread}</span>}
+                                            {label === 'Notifikasi' && unread > 0 && <span className="ml-1 grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[11px] leading-5 font-semibold text-destructive-foreground tabular md:ml-auto">{unread}</span>}
                                         </Link>
                                     </li>
                                 );
@@ -47,10 +47,10 @@ export default function AccountLayout({ title, description, actions, children }:
                         </ul>
                     </nav>
                     <section className="min-w-0">
-                        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                             <div>
                                 <h1 className="large-title sm:text-4xl">{title}</h1>
-                                {description && <p className="mt-1.5 text-muted-foreground">{description}</p>}
+                                {description && <p className="mt-1 text-sm text-muted-foreground sm:text-base">{description}</p>}
                             </div>
                             {actions}
                         </div>

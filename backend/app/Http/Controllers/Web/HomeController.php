@@ -12,6 +12,7 @@ use App\Models\BookCopy;
 use App\Models\Category;
 use App\Models\LibrarySetting;
 use App\Models\Loan;
+use App\Models\ReadingProgress;
 use App\Models\User;
 use App\Services\CatalogQuery;
 use Illuminate\Http\Request;
@@ -38,7 +39,22 @@ class HomeController extends Controller
                 'loans_completed' => Loan::where('status', LoanStatus::Returned->value)->count(),
             ],
             'rules' => self::rules(),
+            'member' => $viewer ? self::memberContext($viewer) : null,
         ]);
+    }
+
+    /** Real, per-member context for the home hero (null parts are hidden by the client). */
+    private static function memberContext(User $user): array
+    {
+        $active = $user->loans()->active()->get(['id', 'status', 'due_at']);
+        $progress = ReadingProgress::where('user_id', $user->id)->with('book:id,slug,title,cover_url,cover_path')->latest('updated_at')->first();
+
+        return [
+            'active_loans' => $active->count(),
+            'overdue' => $active->where('status', LoanStatus::Overdue)->count(),
+            'next_due_at' => $active->whereNotNull('due_at')->sortBy('due_at')->first()?->due_at?->toIso8601String(),
+            'reading' => $progress?->book ? ['slug' => $progress->book->slug, 'title' => $progress->book->title, 'cover_url' => $progress->book->coverImageUrl(), 'percent' => $progress->percent, 'chapter' => $progress->chapter_position] : null,
+        ];
     }
 
     /** @return array{loan_days: int, max_active_loans: int, pickup_days: int} */

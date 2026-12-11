@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/favorites_controller.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/book_card.dart';
 import '../widgets/state_views.dart';
 
@@ -28,7 +29,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
       appBar: AppBar(title: const Text('Favorit')),
       body: Obx(() {
         if (controller.isLoading.value && controller.items.isEmpty) {
-          return const Center(child: CupertinoActivityIndicator(radius: 14));
+          return const SingleChildScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            child: GridSkeleton(),
+          );
         }
         if (controller.items.isEmpty && controller.error.value.isNotEmpty) {
           return ErrorState(
@@ -44,17 +48,26 @@ class _FavoritesPageState extends State<FavoritesPage> {
           );
         }
         final items = controller.items.toList();
-        return RefreshIndicator.adaptive(
-          onRefresh: controller.load,
-          child: ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(
-              top: 8,
-              bottom: 24 + MediaQuery.paddingOf(context).bottom,
-            ),
-            itemCount: items.length,
-            itemBuilder: (_, i) => BookListTile(book: items[i]),
+        return CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
+          slivers: [
+            CupertinoSliverRefreshControl(onRefresh: controller.load),
+            SliverToBoxAdapter(
+              child: ScreenHeader(
+                title: 'Buku favoritmu',
+                subtitle: '${items.length} buku tersimpan',
+                safeTop: false,
+              ),
+            ),
+            SliverBookGrid(books: items),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 32 + MediaQuery.paddingOf(context).bottom,
+              ),
+            ),
+          ],
         );
       }),
     );

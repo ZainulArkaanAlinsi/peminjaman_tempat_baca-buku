@@ -1,23 +1,27 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// iOS system colours (grouped background, white cells, hairline separators)
-/// with the brand forest green as the single tint. Use these tokens (or the [AppColorsX] lookups) instead of raw
-/// hex values in widgets.
+/// Editorial Library design tokens (see docs/design/design-system.md).
+/// Use these tokens (or the [AppColorsX] lookups) instead of raw hex values.
 class AppColors {
   AppColors._();
 
-  // Accent. Forest green is 7.1:1 on ivory, so it is safe for small text.
-  static const Color primary = Color(0xFF2F5D46);
-  static const Color primaryDark = Color(0xFF86BF9F);
+  // Primary: forest green. 11.7:1 with white on top.
+  static const Color primary = Color(0xFF193F2D);
+  static const Color primaryDark = Color(0xFF8FC2A5);
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color onPrimaryDark = Color(0xFF0E1A13);
-  static const Color primaryContainer = Color(0xFFDCE8E0);
-  static const Color primaryContainerDark = Color(0xFF243A2E);
 
-  static const Color amber = Color(0xFFB7791F); // stars (graphic use only)
-  static const Color amberText = Color(0xFF86550F);
-  static const Color amberTextDark = Color(0xFFE0A850);
+  /// surface-2: muted sage panels, selected chips, quick actions.
+  static const Color primaryContainer = Color(0xFFDCE7DD);
+  static const Color primaryContainerDark = Color(0xFF1F2822);
+
+  /// Decorative only (icons, dividers). Not for body text.
+  static const Color sage = Color(0xFF78917C);
+
+  static const Color amber = Color(0xFFBD8B45); // stars (graphic use only)
+  static const Color amberText = Color(0xFF8A5E1F);
+  static const Color amberTextDark = Color(0xFFD9A85E);
   static const Color success = Color(0xFF2F7A4F);
   static const Color successDark = Color(0xFF7FD3A0);
   static const Color danger = Color(0xFFB3261E);
@@ -25,23 +29,57 @@ class AppColors {
   static const Color oxblood = Color(0xFF7A2630);
 
   // Light
-  static const Color bg = Color(0xFFF2F2F7); // iOS systemGroupedBackground
+  static const Color bg = Color(0xFFF6F4ED); // warm ivory
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color sunken = Color(0x1F767680); // search fields, tracks
-  static const Color ink = Color(0xFF000000);
-  static const Color muted = Color(0x993C3C43); // iOS secondaryLabel
-  static const Color faint = Color(0x4D3C3C43); // tertiary, placeholder only
-  static const Color separator = Color(0x4A3C3C43); // iOS separator
+  static const Color sunken = Color(0x0F202820); // tracks, disabled fills
+  static const Color ink = Color(0xFF202820);
+  static const Color muted = Color(0xFF5E665E);
+  static const Color faint = Color(0xFF8D948D); // disabled, decorative
+  static const Color separator = Color(0x1F202820);
 
-  // Dark: warm deep green-charcoal, never pure black.
-  static const Color bgDark = Color(0xFF000000);
-  static const Color surfaceDark = Color(0xFF1C1C1E);
-  static const Color elevatedDark = Color(0xFF2C2C2E);
-  static const Color sunkenDark = Color(0x3D767680);
-  static const Color inkDark = Color(0xFFFFFFFF);
-  static const Color mutedDark = Color(0x99EBEBF5);
-  static const Color faintDark = Color(0x4DEBEBF5);
-  static const Color separatorDark = Color(0x99545458);
+  // Dark: deep green-charcoal, lighter surfaces instead of shadows.
+  static const Color bgDark = Color(0xFF0F1411);
+  static const Color surfaceDark = Color(0xFF171D19);
+  static const Color elevatedDark = Color(0xFF1F2822);
+  static const Color sunkenDark = Color(0x1FECEFE9);
+  static const Color inkDark = Color(0xFFECEFE9);
+  static const Color mutedDark = Color(0xFFA3ACA4);
+  static const Color faintDark = Color(0xFF6E776F);
+  static const Color separatorDark = Color(0x1FECEFE9);
+}
+
+/// Spacing scale (4 pt grid), radii and screen margin.
+class AppSpace {
+  AppSpace._();
+
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double x2 = 24;
+  static const double x3 = 32;
+  static const double x4 = 40;
+  static const double x5 = 56;
+
+  /// Mobile screen margin.
+  static const double margin = 20;
+
+  /// Gap between page sections.
+  static const double section = 32;
+}
+
+class AppRadius {
+  AppRadius._();
+
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double pill = 999;
+
+  /// Book covers are paper, not app tiles.
+  static const double cover = 6;
 }
 
 /// Brightness-aware lookups so widgets stay correct in light and dark mode.
@@ -64,18 +102,34 @@ extension AppColorsX on BuildContext {
   Color get successText => isDark ? AppColors.successDark : AppColors.success;
   Color get warningText =>
       isDark ? AppColors.amberTextDark : AppColors.amberText;
+
+  /// Elevation of cards. Light only; dark mode uses lighter surfaces.
+  List<BoxShadow> get cardShadow => isDark
+      ? const []
+      : const [
+          BoxShadow(
+            color: Color(0x0F193F2D),
+            blurRadius: 2,
+            offset: Offset(0, 1),
+          ),
+          BoxShadow(
+            color: Color(0x14193F2D),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ];
 }
 
-/// Serif family: only used inside generated book covers.
+/// Serif family: editorial titles and generated covers.
 const String kSerif = 'Fraunces';
 
-/// Sans body family.
+/// Sans family: all interface text.
 const String kSans = 'InstrumentSans';
 
 /// Numbers that line up in columns (counts, dates, stock).
 const List<FontFeature> kTabular = [FontFeature.tabularFigures()];
 
-/// UI title style: bold sans, iOS-like.
+/// Interface text style (Instrument Sans).
 TextStyle sansStyle(
   double size, {
   FontWeight weight = FontWeight.w600,
@@ -91,7 +145,7 @@ TextStyle sansStyle(
   letterSpacing: letterSpacing,
 );
 
-/// Serif style for generated covers. Fraunces is a variable font.
+/// Editorial text style (Fraunces, variable font, high optical size).
 TextStyle serifStyle(
   double size, {
   FontWeight weight = FontWeight.w600,
@@ -105,9 +159,52 @@ TextStyle serifStyle(
   color: color,
   height: height,
   letterSpacing: letterSpacing,
+  fontVariations: const [FontVariation('opsz', 72)],
 );
 
-/// Continuous-ish rounded corners. Kept as a helper for older call sites.
+/// Type scale from the design system. Pass [color] or let the widget tree
+/// supply it through `DefaultTextStyle`/`context.label`.
+class AppText {
+  AppText._();
+
+  /// Display (home hero title): Fraunces 30/36.
+  static TextStyle display({Color? color}) =>
+      serifStyle(30, height: 36 / 30, color: color);
+
+  /// Title 1 (screen title): Fraunces 28/34.
+  static TextStyle title1({Color? color}) =>
+      serifStyle(28, height: 34 / 28, color: color);
+
+  /// Title 2 (section title): Fraunces 21/26.
+  static TextStyle title2({Color? color}) =>
+      serifStyle(21, height: 26 / 21, color: color);
+
+  /// Title 3 (card title): Instrument Sans 17/22.
+  static TextStyle title3({Color? color}) =>
+      sansStyle(17, height: 22 / 17, color: color);
+
+  /// Body: 15/22.
+  static TextStyle body({Color? color}) =>
+      sansStyle(15, weight: FontWeight.w400, height: 22 / 15, color: color);
+
+  /// Callout: 14/20.
+  static TextStyle callout({Color? color}) =>
+      sansStyle(14, weight: FontWeight.w500, height: 20 / 14, color: color);
+
+  /// Label (buttons, chips): 14/18.
+  static TextStyle label({Color? color}) =>
+      sansStyle(14, height: 18 / 14, color: color);
+
+  /// Caption: 12/16.
+  static TextStyle caption({Color? color}) =>
+      sansStyle(12, weight: FontWeight.w500, height: 16 / 12, color: color);
+
+  /// Overline: 11/14, +0.08em, set uppercase by the caller.
+  static TextStyle overline({Color? color}) =>
+      sansStyle(11, height: 14 / 11, letterSpacing: 11 * 0.08, color: color);
+}
+
+/// Rounded corners helper kept for older call sites.
 RoundedSuperellipseBorder squircle(double radius) =>
     RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius));
 
@@ -118,41 +215,21 @@ class AppTheme {
   static const Color primaryColor = AppColors.primary;
 
   static TextTheme _textTheme(Color ink, Color muted) => TextTheme(
-    displayLarge: sansStyle(34, weight: FontWeight.w700, color: ink),
-    displayMedium: sansStyle(34, weight: FontWeight.w700, color: ink),
-    displaySmall: sansStyle(28, weight: FontWeight.w700, color: ink),
-    headlineLarge: sansStyle(28, weight: FontWeight.w700, color: ink),
-    headlineMedium: sansStyle(22, weight: FontWeight.w700, color: ink),
-    headlineSmall: sansStyle(20, weight: FontWeight.w600, color: ink),
-    titleLarge: TextStyle(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      color: ink,
-    ),
-    titleMedium: TextStyle(
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-      color: ink,
-    ),
-    titleSmall: TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
-      color: ink,
-    ),
-    bodyLarge: TextStyle(fontSize: 16, color: ink, height: 1.4),
-    bodyMedium: TextStyle(fontSize: 15, color: ink, height: 1.4),
-    bodySmall: TextStyle(fontSize: 13, color: muted, height: 1.35),
-    labelLarge: TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-      color: ink,
-    ),
-    labelMedium: TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
-      color: muted,
-    ),
-    labelSmall: TextStyle(fontSize: 12, color: muted),
+    displayLarge: AppText.display(color: ink),
+    displayMedium: AppText.display(color: ink),
+    displaySmall: AppText.title1(color: ink),
+    headlineLarge: AppText.title1(color: ink),
+    headlineMedium: AppText.title2(color: ink),
+    headlineSmall: AppText.title3(color: ink),
+    titleLarge: AppText.title3(color: ink),
+    titleMedium: sansStyle(15, color: ink, height: 20 / 15),
+    titleSmall: AppText.label(color: ink),
+    bodyLarge: AppText.body(color: ink),
+    bodyMedium: AppText.body(color: ink),
+    bodySmall: AppText.callout(color: muted),
+    labelLarge: AppText.label(color: ink),
+    labelMedium: AppText.caption(color: muted),
+    labelSmall: AppText.caption(color: muted),
   );
 
   static const _transitions = PageTransitionsTheme(
@@ -183,7 +260,7 @@ class AppTheme {
 
     OutlineInputBorder fieldBorder(Color c, [double w = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: w == 0 ? BorderSide.none : BorderSide(color: c, width: w),
         );
 
@@ -222,9 +299,7 @@ class AppTheme {
         brightness: dark ? Brightness.dark : Brightness.light,
         primaryColor: primary,
         scaffoldBackgroundColor: bg,
-        barBackgroundColor: dark
-            ? const Color(0xBD1D1D1F)
-            : const Color(0xC7F9F9F9),
+        barBackgroundColor: bg,
         textTheme: CupertinoTextThemeData(
           primaryColor: primary,
           textStyle: TextStyle(fontFamily: kSans, fontSize: 16, color: ink),
@@ -233,19 +308,7 @@ class AppTheme {
             fontSize: 17,
             color: primary,
           ),
-          navLargeTitleTextStyle: sansStyle(
-            34,
-            weight: FontWeight.w700,
-            color: ink,
-            letterSpacing: 0.3,
-          ),
           navTitleTextStyle: sansStyle(17, color: ink),
-          tabLabelTextStyle: TextStyle(
-            fontFamily: kSans,
-            fontSize: 10,
-            fontWeight: FontWeight.w500,
-            color: muted,
-          ),
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -255,13 +318,13 @@ class AppTheme {
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
         foregroundColor: ink,
-        iconTheme: IconThemeData(color: primary),
-        actionsIconTheme: IconThemeData(color: primary),
+        iconTheme: IconThemeData(color: ink),
+        actionsIconTheme: IconThemeData(color: ink),
         titleTextStyle: sansStyle(17, color: ink),
       ),
       iconTheme: IconThemeData(color: primary),
       actionIconTheme: ActionIconThemeData(
-        backButtonIconBuilder: (_) => const Icon(CupertinoIcons.back, size: 28),
+        backButtonIconBuilder: (_) => const Icon(CupertinoIcons.back, size: 26),
         closeButtonIconBuilder: (_) => const Icon(CupertinoIcons.xmark),
       ),
       dividerTheme: DividerThemeData(color: separator, thickness: 1, space: 1),
@@ -269,7 +332,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         color: surface,
-        shape: squircle(12),
+        shape: squircle(AppRadius.lg),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -281,40 +344,32 @@ class AppTheme {
           minimumSize: const Size(44, 52),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: squircle(14),
-          textStyle: const TextStyle(
-            fontFamily: kSans,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: sansStyle(16),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primary,
           minimumSize: const Size(44, 44),
-          textStyle: const TextStyle(
-            fontFamily: kSans,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: sansStyle(15),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: sunken,
+        fillColor: surface,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 14,
+          horizontal: 16,
+          vertical: 15,
         ),
-        hintStyle: TextStyle(color: faint, fontSize: 16),
-        labelStyle: TextStyle(color: muted, fontSize: 16),
+        hintStyle: TextStyle(color: muted, fontSize: 15),
+        labelStyle: TextStyle(color: muted, fontSize: 15),
         floatingLabelStyle: TextStyle(color: muted, fontSize: 13),
         prefixIconColor: muted,
         suffixIconColor: muted,
-        border: fieldBorder(Colors.transparent, 0),
-        enabledBorder: fieldBorder(Colors.transparent, 0),
-        focusedBorder: fieldBorder(primary, 1),
+        border: fieldBorder(separator),
+        enabledBorder: fieldBorder(separator),
+        focusedBorder: fieldBorder(primary, 1.5),
         errorBorder: fieldBorder(danger),
         focusedErrorBorder: fieldBorder(danger, 1.5),
       ),
@@ -332,8 +387,15 @@ class AppTheme {
         showDragHandle: true,
         dragHandleColor: faint,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: dark ? AppColors.elevatedDark : surface,
+        surfaceTintColor: Colors.transparent,
+        shape: squircle(AppRadius.xl),
       ),
     );
   }

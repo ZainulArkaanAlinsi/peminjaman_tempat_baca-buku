@@ -74,14 +74,14 @@ export function LoanCard({ loan, rules, detailed }: { loan: Loan; rules?: Librar
         router.post(route(name, loan.id), {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false), onSuccess: () => setKind(null) });
 
     return (
-        <article className="flex gap-4 rounded-[20px] border border-border/70 bg-surface shadow-card p-4">
+        <article className="flex gap-3.5 rounded-2xl bg-surface p-3.5 shadow-card sm:gap-4 sm:p-4">
             <Link href={route('books.show', loan.book.slug)} className="w-16 shrink-0 sm:w-20" aria-label={`Buka ${loan.book.title}`}>
                 <BookCover src={loan.book.cover_url} title={loan.book.title} />
             </Link>
             <div className="min-w-0 flex-1 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                        <h3 className="line-clamp-2 font-serif text-lg leading-snug font-semibold">
+                        <h3 className="line-clamp-2 text-base leading-[22px] font-semibold">
                             <Link href={route('books.show', loan.book.slug)} className="hover:underline">
                                 {loan.book.title}
                             </Link>
@@ -107,7 +107,7 @@ export function LoanCard({ loan, rules, detailed }: { loan: Loan; rules?: Librar
                 )}
 
                 {detailed && (
-                    <div className="space-y-3 border-t-[0.5px] border-border pt-4">
+                    <div className="space-y-3 border-t border-border pt-4">
                         <Stepper loan={loan} />
                         {loan.due_at && (
                             <div className="flex justify-between gap-3 text-sm">
@@ -127,12 +127,12 @@ export function LoanCard({ loan, rules, detailed }: { loan: Loan; rules?: Librar
                 {(loan.can_cancel || loan.can_request_return) && (
                     <div className="flex flex-wrap gap-2">
                         {loan.can_request_return && (
-                            <Button className={`${TAP} md:h-10`} onClick={() => setKind('return')}>
+                            <Button className={`${TAP} md:h-11`} onClick={() => setKind('return')}>
                                 Kembalikan
                             </Button>
                         )}
                         {loan.can_cancel && (
-                            <Button variant="outline" className={`${TAP} md:h-10`} onClick={() => setKind('cancel')}>
+                            <Button variant="outline" className={`${TAP} md:h-11`} onClick={() => setKind('cancel')}>
                                 Batalkan
                             </Button>
                         )}

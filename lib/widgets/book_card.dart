@@ -5,9 +5,13 @@ import 'package:get/get.dart';
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../models/book.dart';
+import 'app_ui.dart';
 import 'ios_widgets.dart';
 
-/// Vertical book card used by the home rails and the catalogue grid. Cover
+double _textScale(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+
+/// Vertical book card used by the home shelves and the catalogue grid. Cover
 /// ratio is fixed at 2:3 and the text block has a fixed height, so every card
 /// in a row is the same size whatever the title length.
 class BookCard extends StatelessWidget {
@@ -19,11 +23,9 @@ class BookCard extends StatelessWidget {
 
   static double coverHeight(double width) => width * 1.5;
 
-  /// Height of title, author, rating and badge rows for the current text scale.
-  static double textBlockHeight(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
-    return 124 * scale;
-  }
+  /// Height of gap, title (2 lines), author and meta row for the text scale.
+  static double textBlockHeight(BuildContext context) =>
+      104 * _textScale(context);
 
   static double heightFor(BuildContext context, double width) =>
       coverHeight(width) + textBlockHeight(context);
@@ -39,29 +41,24 @@ class BookCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BookCover(book: book, width: width, height: coverHeight(width)),
-            const SizedBox(height: 10),
-            SizedBox(
-              height:
-                  36 *
-                  MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
-              child: Text(
-                book.title,
-                style: sansStyle(15, color: context.label, height: 1.2),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+            const SizedBox(height: 12),
+            Text(
+              book.title,
+              style: sansStyle(15, color: context.label, height: 20 / 15),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
             Text(
               book.author,
-              style: TextStyle(fontSize: 13, color: context.labelSecondary),
+              style: AppText.caption(
+                color: context.labelSecondary,
+              ).copyWith(fontSize: 13, height: 18 / 13),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 4),
-            RatingLine(book: book),
-            const SizedBox(height: 6),
-            AvailabilityBadge(book: book),
+            const SizedBox(height: 8),
+            _MetaRow(book: book),
           ],
         ),
       ),
@@ -69,105 +66,103 @@ class BookCard extends StatelessWidget {
   }
 }
 
-/// Star rating in amber with tabular digits.
-class RatingLine extends StatelessWidget {
-  const RatingLine({super.key, required this.book});
+/// Rating and availability on one line (compact), as used under shelf and grid
+/// covers.
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({required this.book});
 
   final Book book;
 
   @override
   Widget build(BuildContext context) {
-    final rating = book.rating;
-    return SizedBox(
-      height: 16,
-      child: rating == null
-          ? null
-          : Row(
-              children: [
-                const Icon(
-                  CupertinoIcons.star_fill,
-                  size: 12,
-                  color: AppColors.amber,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  rating.toStringAsFixed(1),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: context.label,
-                    fontFeatures: kTabular,
-                  ),
-                ),
-                if (book.ratingCount > 0) ...[
-                  const SizedBox(width: 4),
-                  Text(
-                    '(${book.ratingCount})',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.labelSecondary,
-                      fontFeatures: kTabular,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-    );
-  }
-}
-
-/// "Tersedia" or "Dipinjam semua" pill. Reserves its height when the stock is
-/// unknown so cards stay aligned.
-class AvailabilityBadge extends StatelessWidget {
-  const AvailabilityBadge({super.key, required this.book});
-
-  final Book book;
-
-  @override
-  Widget build(BuildContext context) {
-    final available = book.isAvailable;
-    if (available == null) return const SizedBox(height: 20);
-    final fg = available ? context.successText : context.labelSecondary;
-    final bg = available ? context.tintContainer : context.sunken;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  available ? 'Tersedia' : 'Dipinjam semua',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: fg,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 24),
+      child: Row(
+        children: [
+          if (book.rating != null) ...[
+            RatingLine(book: book, showCount: false),
+            const SizedBox(width: 8),
+          ],
+          Flexible(child: AvailabilityBadge(book: book, compact: true)),
+        ],
       ),
     );
   }
 }
 
-/// Horizontal row used by favorites.
+/// Star rating in amber with tabular digits. Renders nothing without a rating.
+class RatingLine extends StatelessWidget {
+  const RatingLine({super.key, required this.book, this.showCount = true});
+
+  final Book book;
+  final bool showCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final rating = book.rating;
+    if (rating == null) return const SizedBox.shrink();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(CupertinoIcons.star_fill, size: 12, color: AppColors.amber),
+        const SizedBox(width: 4),
+        Text(
+          rating.toStringAsFixed(1),
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: context.label,
+            fontFeatures: kTabular,
+          ),
+        ),
+        if (showCount && book.ratingCount > 0) ...[
+          const SizedBox(width: 4),
+          Text(
+            '(${book.ratingCount})',
+            style: TextStyle(
+              fontSize: 12,
+              color: context.labelSecondary,
+              fontFeatures: kTabular,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Tersedia" or "Dipinjam semua" badge. Renders nothing when the stock is
+/// unknown. [compact] shortens the unavailable label for narrow cards.
+class AvailabilityBadge extends StatelessWidget {
+  const AvailabilityBadge({
+    super.key,
+    required this.book,
+    this.compact = false,
+  });
+
+  final Book book;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final available = book.isAvailable;
+    if (available == null) return const SizedBox.shrink();
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: StatusBadge(
+        compact: true,
+        color: available ? context.successText : context.labelSecondary,
+        icon: available
+            ? CupertinoIcons.checkmark_circle_fill
+            : CupertinoIcons.clock,
+        label: available ? 'Tersedia' : (compact ? 'Habis' : 'Dipinjam semua'),
+      ),
+    );
+  }
+}
+
+/// Horizontal row: 64 wide cover plus text. Used by the narrow catalogue
+/// layout and favorites.
 class BookListTile extends StatelessWidget {
   const BookListTile({super.key, required this.book, this.onTap});
 
@@ -179,42 +174,96 @@ class BookListTile extends StatelessWidget {
     return PressableScale(
       semanticLabel: '${book.title}, ${book.author}',
       onTap: onTap ?? () => Get.toNamed(Routes.bookDetail, arguments: book),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BookCover(book: book, width: 72, height: 108),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BookCover(book: book, width: 64, height: 96),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (book.category.isNotEmpty) ...[
                   Text(
-                    book.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: sansStyle(17, color: context.label, height: 1.2),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    book.author,
+                    book.category.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: context.labelSecondary,
-                    ),
+                    style: AppText.overline(color: context.tint),
                   ),
-                  const SizedBox(height: 8),
-                  RatingLine(book: book),
-                  const SizedBox(height: 6),
-                  AvailabilityBadge(book: book),
+                  const SizedBox(height: 4),
                 ],
-              ),
+                Text(
+                  book.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.title3(color: context.label),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  book.author,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.callout(color: context.labelSecondary),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    RatingLine(book: book),
+                    AvailabilityBadge(book: book),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Adaptive book collection as a sliver, shared by catalogue and favorites:
+/// list rows under 360 wide, 2 columns on phones, 3 to 6 on wider screens.
+class SliverBookGrid extends StatelessWidget {
+  const SliverBookGrid({super.key, required this.books});
+
+  final List<Book> books;
+
+  static const double margin = AppSpace.margin;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: margin),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final inner = constraints.crossAxisExtent;
+          final screen = inner + margin * 2;
+          if (screen < 360) {
+            return SliverList.separated(
+              itemCount: books.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 20),
+              itemBuilder: (_, i) => BookListTile(book: books[i]),
+            );
+          }
+          const gap = 16.0;
+          final cols = screen < 600
+              ? 2
+              : ((inner + gap) / (180 + gap)).floor().clamp(3, 6);
+          final cardWidth = (inner - gap * (cols - 1)) / cols;
+          return SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              crossAxisSpacing: gap,
+              mainAxisSpacing: 24,
+              mainAxisExtent: BookCard.heightFor(context, cardWidth),
+            ),
+            itemCount: books.length,
+            itemBuilder: (_, i) => BookCard(book: books[i], width: cardWidth),
+          );
+        },
       ),
     );
   }
@@ -222,7 +271,7 @@ class BookListTile extends StatelessWidget {
 
 /// Book-cloth colours for generated covers.
 const List<Color> kCoverCloths = [
-  Color(0xFF2F5D46), // forest
+  Color(0xFF193F2D), // forest
   Color(0xFF7A2630), // oxblood
   Color(0xFF25405E), // navy
   Color(0xFF8F5E12), // ochre
@@ -244,16 +293,17 @@ int coverHash(String seed) {
 Color coverClothFor(String seed) =>
     kCoverCloths[coverHash(seed) % kCoverCloths.length];
 
-/// Book cover. Real artwork when [Book.coverUrl] loads (fades in over the
-/// generated cover); otherwise a cloth-bound cover drawn from the title and
-/// author. Always has a spine shadow and a soft drop shadow.
+/// Book cover (2:3). Real artwork when [Book.coverUrl] loads (fades in over
+/// the generated cover); otherwise a cloth-bound cover drawn from the title and
+/// author. Always has a 3 px spine strip and the cover shadow.
 class BookCover extends StatelessWidget {
   const BookCover({
     super.key,
     required this.book,
     required this.width,
     required this.height,
-    this.radius = 8,
+    this.radius = AppRadius.cover,
+    this.outline = false,
   });
 
   final Book? book;
@@ -261,11 +311,15 @@ class BookCover extends StatelessWidget {
   final double height;
   final double radius;
 
+  /// Thin light edge, for covers on a dark panel.
+  final bool outline;
+
   @override
   Widget build(BuildContext context) {
     final b = book;
     final url = b?.coverUrl ?? '';
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final k = (width / 120).clamp(0.5, 1.4);
     final generated = CustomPaint(
       size: Size(width, height),
       painter: GeneratedCoverPainter(
@@ -285,11 +339,16 @@ class BookCover extends StatelessWidget {
           borderRadius: BorderRadius.circular(radius),
           boxShadow: context.isDark
               ? null
-              : const [
+              : [
                   BoxShadow(
-                    color: Color(0x290A0A0A),
-                    blurRadius: 14,
-                    offset: Offset(0, 5),
+                    color: const Color(0x1F192820),
+                    blurRadius: 4 * k,
+                    offset: Offset(0, 2 * k),
+                  ),
+                  BoxShadow(
+                    color: const Color(0x2E192820),
+                    blurRadius: 28 * k,
+                    offset: Offset(0, 12 * k),
                   ),
                 ],
         ),
@@ -311,25 +370,47 @@ class BookCover extends StatelessWidget {
                       opacity: frame == null ? 0 : 1,
                       duration: reduceMotion
                           ? Duration.zero
-                          : const Duration(milliseconds: 280),
+                          : const Duration(milliseconds: 250),
                       curve: Curves.easeOut,
                       child: child,
                     );
                   },
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
-              // Spine: dark band with a lit hinge line, over any artwork.
-              IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      stops: const [0, 0.035, 0.05, 0.11, 0.2],
-                      colors: [
-                        const Color(0x59000000),
-                        const Color(0x40000000),
-                        Colors.white.withValues(alpha: 0.18),
-                        const Color(0x14000000),
-                        Colors.transparent,
+              if (outline)
+                IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(radius),
+                      border: Border.all(
+                        color: const Color(0x55F6F4ED),
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              // Spine: 3 px darker strip with a thin lit hinge beside it.
+              const IgnorePointer(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: 4,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 3,
+                          child: ColoredBox(
+                            color: Color(0x40000000),
+                            child: SizedBox.expand(),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 1,
+                          child: ColoredBox(
+                            color: Color(0x2EFFFFFF),
+                            child: SizedBox.expand(),
+                          ),
+                        ),
                       ],
                     ),
                   ),
