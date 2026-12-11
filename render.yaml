@@ -25,12 +25,12 @@ services:
         value: stderr
       - key: DB_CONNECTION
         value: pgsql
+      # Supabase Postgres (project elibro, schema and role bsp), session pooler on port 5432.
+      # Set both values in the Render dashboard; Blueprint syncs leave them untouched.
       - key: DB_URL
-        fromDatabase:
-          name: buku-siap-pinjam-db
-          property: connectionString
+        sync: false
       - key: DB_SEARCH_PATH
-        value: public
+        sync: false
       - key: SESSION_DRIVER
         value: database
       - key: SESSION_SECURE_COOKIE
@@ -65,8 +65,8 @@ services:
         generateValue: true
 
 databases:
-  # Render free Postgres: wired in by Render, no password to copy.
-  # Free databases expire about 30 days after creation; move to a paid plan or another host before then.
+  # Old Render free Postgres, no longer used by the app (expires 2027-01-09).
+  # Kept only as a fallback until the Supabase switch is verified; remove this block, then delete the database.
   - name: buku-siap-pinjam-db
     plan: free
     region: oregon
